@@ -94,6 +94,27 @@ BASES = {
     'bottle': {'owner': 'survival/vessels.dm', 'root': '/obj/item/reagent_containers/glass/bottle', 'vibelin_root': '/obj/item/reagent_containers/glass/bottle',
                'step': 'vibelin_alchemy',
                'vars': {'list_reagents': 'list_reagents', 'volume': 'volume', 'auto_label_name': 'name', 'auto_label_desc': 'desc'}},
+    # Second pass (block VA2a): Vibelin's pot recipes (container_craft) on the module's pot. The vars are the contract's
+    # (TASKS.md "Блок ВА2", contract A2); a kind says how a value is mapped. None: not written (pollution, sounds, guides).
+    'pot': {'owner': 'VA2a (alchemy/herbal_pot.dm)', 'root': '/datum/container_craft/cooking', 'vibelin_root': '/datum/container_craft/cooking',
+            'vars': {'name': ('name', 'string'), 'created_reagent': ('created_reagent', 'reagent'), 'output': ('output', 'item'),
+                     'output_amount': ('output_amount', 'number'), 'created_amount': ('created_amount', 'number'),
+                     'water_conversion': ('water_conversion', 'number'), 'requirements': ('requirements', 'items'),
+                     'reagent_requirements': ('reagent_requirements', 'reagents'), 'wildcard_requirements': ('wildcard_requirements', 'items'),
+                     'optional_requirements': ('optional_requirements', 'optional_items'),
+                     'optional_wildcard_requirements': ('optional_wildcard_requirements', 'optional_items'),
+                     'optional_reagent_requirements': ('optional_reagent_requirements', 'optional_reagents'),
+                     'subtype_reagents_allowed': ('subtype_reagents_allowed', 'flag'), 'max_optionals': ('max_optionals', 'number'),
+                     'crafting_time': ('crafting_time', 'time'), 'required_chem_temp': ('required_chem_temp', 'number'),
+                     'craft_priority': ('craft_priority', 'flag'), 'isolation_craft': ('isolation_craft', 'flag'),
+                     'reagent_consume_mod': ('reagent_consume_mod', 'number'), 'category': ('category', 'string'),
+                     'complete_message': ('complete_message', 'string'), 'wording_choice': ('wording_choice', 'string'),
+                     'craft_verb': ('craft_verb', 'string'), 'used_skill': ('used_skill', 'skill'),
+                     'quality_modifier': ('quality_modifier', 'number'), 'required_container': ('required_container', 'container'),
+                     'finished_smell': None, 'pollute_amount': None, 'cooking_sound': None, 'hides_from_books': None, 'user_craft': None}},
+    # Drinks: their data goes with the reagents' (BASES['reagent'] vars); ethanol's age_path (Vibelin's name) is declared by VA2b.
+    'drink': {'owner': 'VA2b (alchemy/alcohol.dm)', 'root': '/datum/reagent/consumable/ethanol', 'vibelin_root': '/datum/reagent/consumable/ethanol',
+              'vars': {'age_path': 'age_path'}},
 }
 
 # The module's ranks of a skill (crafting/_defines.dm) by the suffix of a source's rank define.
@@ -121,13 +142,10 @@ DEFAULT_CONFIG = {
                       'code/modules/reagents/chemistry/reagents/buff_reagents.dm',
                       'code/modules/reagents/chemistry/reagents/special_reagents.dm',
                       'code/modules/reagents/chemistry/reagents/other_reagents.dm'],
-    'reagent_files_later': {'code/modules/reagents/chemistry/reagents/alcohol_reagents.dm': 'alcohol: block VA2 (drinks and brewing)',
-                            'code/modules/crafting/alchemy/herbal_recipes.dm': 'herbal reagents: block VA2 (herbal pot)',
-                            'code/modules/reagents/chemistry/reagents/drug_reagents.dm': "drugs: the module keeps Ratwood's (alchemy/drugs.dm, deeper)",
-                            'code/modules/reagents/chemistry/reagents/drink_reagents.dm': 'drinks: block VA2',
+    # (Alcohol, drinks, herbal reagents and teas left this list for the second pass, VA2a: herbal_reagent_files, drink_reagent_files.)
+    'reagent_files_later': {'code/modules/reagents/chemistry/reagents/drug_reagents.dm': "drugs: the module keeps Ratwood's (alchemy/drugs.dm, deeper)",
                             'code/modules/reagents/chemistry/reagents/food_reagents.dm': 'food reagents: not alchemy',
-                            'code/modules/cooking/NeuFood.dm': 'food reagents: not alchemy',
-                            'code/modules/cooking/Teas_and_Brews.dm': 'teas: block VA2 (herbal pot)'},
+                            'code/modules/cooking/NeuFood.dm': 'food reagents: not alchemy'},
     # Module files whose reagents take Vibelin's data (VA1a rewrites them with Vibelin's behaviour and leaves names,
     # colours, tastes and smells to this run). A module reagent declared elsewhere keeps its own data.
     'module_overwrite_files': ['modular_redtard/alchemy/potions.dm', 'modular_redtard/alchemy/poisons.dm', 'modular_redtard/alchemy/buffs.dm',
@@ -168,7 +186,33 @@ DEFAULT_CONFIG = {
     'always_copy': ['icons/roguetown/misc/alchemy.dmi'],
     # A reaction whose reagents are all TG's would change TG chemistry on modern maps: left out.
     'reaction_skip_tg_only': True,
+    # Second pass (VA2a). Vibelin files of herbal reagents and teas (-> herbal_reagents.dm) and of drinks (-> drinks.dm): these
+    # leave reagent_files_later whatever an older alchemy_port.json says.
+    'herbal_reagent_files': ['code/modules/crafting/alchemy/herbal_recipes.dm', 'code/modules/cooking/Teas_and_Brews.dm'],
+    'drink_reagent_files': ['code/modules/reagents/chemistry/reagents/alcohol_reagents.dm',
+                            'code/modules/reagents/chemistry/reagents/drink_reagents.dm'],
+    # Vibelin files whose pot recipes are all taken, and the list of block H2 whose "not ported / pot" rows are taken too.
+    'pot_recipe_files': ['code/datums/components/container_craft/recipes/cooking_pot/herbal.dm',
+                         'code/datums/components/container_craft/recipes/cooking_pot/infused_oils.dm',
+                         'code/datums/components/container_craft/recipes/cooking_pot/poisons.dm',
+                         # The teas the herbal pot makes (Teas_and_Brews.dm): block H2 listed three of them only.
+                         'code/datums/components/container_craft/recipes/cooking_pot/teas.dm'],
+    'pot_h2_list': '.cache/modular_redtard/agents/h2/h2g_lists/food_recipes.tsv',
+    # Vibelin skill -> the module's, where the module lacks Vibelin's (its subskill of fine cooking is cooking here).
+    'skill_pairs': {'/datum/attribute/skill/craft/cooking/fine_cuisine': '/datum/attribute/skill/craft/cooking'},
+    # The pot recipes go into the module's pot: Vibelin's pot and its kin are it.
+    'pot_container': '/obj/item/reagent_containers/glass/bucket/pot',
+    # Module files that take the data of their reagents from this run besides module_overwrite_files (the second pass's
+    # behaviour of herbal reagents and teas, VA2a): added to it whatever an older alchemy_port.json says.
+    'va2_overwrite_files': ['modular_redtard/alchemy/herbal.dm'],
+    # Second pass's pairs, added to reagent_pairs: Vibelin's herbal rosa water is Ratwood's rosa water of the module (same name).
+    'va2_reagent_pairs': {'/datum/reagent/medicine/herbal/simple_rosa': '/datum/reagent/medicine/rosawater'},
+    # The reagents the pot recipes make are data of this run too (the soups of the dishes of block H2), into herbal_reagents.dm.
+    'pot_reagents_as_data': True,
 }
+
+# The second pass's (VA2a) files of reagents: which output file a reagent of a Vibelin file goes to.
+VA2_REAGENT_OUT = {'herbal_reagent_files': 'herbal_reagents.dm', 'drink_reagent_files': 'drinks.dm'}
 
 STRING = re.compile(r'^"(?:[^"\\]|\\.)*"$')
 NUMBER = re.compile(r'^-?(?:\d+\.?\d*|\.\d+)$')
@@ -736,8 +780,27 @@ class AlchemyPorter:
         self.reagent_implicit = set()
         overwrite = {f.replace('\\', '/') for f in self.cfg['module_overwrite_files']}
         files = set(self.cfg['reagent_files'])
+        # Second pass (VA2a): herbal reagents, teas and drinks are data of this run too, each to its own file.
+        self.reagent_out = {}
+        for key, out in VA2_REAGENT_OUT.items():
+            for f in self.cfg.get(key) or []:
+                files.add(f)
+                self.reagent_out[f] = out
         self.data_reagents = self.vib_types('/datum/reagent', files)
         self.data_reagents += [p for p in self.cfg.get('reagent_extra', []) if p in self.vib.types and p not in self.data_reagents]
+        # Second pass (VA2a): what the chosen pot recipes make, wherever Vibelin declares it.
+        self.pot_made = set()
+        self.pot_made_name = {}
+        if self.cfg.get('pot_reagents_as_data'):
+            for recipe in self.pot_sources():
+                raw = (self.pot_chain(recipe, 'created_reagent')[0] or '').rstrip('/')
+                if under(raw, '/datum/reagent') and raw in self.vib.types and not self.vib.abstract(raw) and raw not in self.data_reagents:
+                    self.data_reagents.append(raw)
+                    self.pot_made.add(raw)
+                    name = self.string(self.vib, self.pot_chain(recipe, 'name')[0] or '')
+                    if name and 'name' not in self.vib.types.get(raw, {}):
+                        # Vibelin's soups of a dish share their parent's name; the dish's name tells them apart.
+                        self.pot_made_name[raw] = name
         self.reagent_file = {}
         for path in self.vib.subtypes('/datum/reagent'):
             where = sorted(os.path.relpath(f, self.vib_root).replace('\\', '/') for f in self.vib.declared.get(path, ()))
@@ -781,8 +844,9 @@ class AlchemyPorter:
                 if step not in self.reagent_targets:
                     self.reagent_new[step] = step
                     self.reagent_targets[step] = step
-                    if step not in self.vib.types:
-                        # Declared by its subtypes only (Vibelin's poison/): written abstract, a step and no reagent.
+                    if step not in self.vib.types or (path in self.pot_made and step not in self.data_reagents):
+                        # Declared by its subtypes only (Vibelin's poison/), or only the parent of what a pot recipe makes
+                        # (Vibelin's soup/oatmeal of the sunreed): written abstract, a step and no reagent.
                         self.reagent_implicit.add(step)
                     self.remember('vibelin', step, step, 'new step (Vibelin path)', 'reagent')
                 step = step.rsplit('/', 1)[0]
@@ -824,7 +888,24 @@ class AlchemyPorter:
                 values[ours] = text
             if not values and path in self.reagent_overlay:
                 continue
-            self.put_block('reagents.dm', target, values)
+            if path in self.pot_made_name and 'name' in values:
+                values['name'] = self.pot_made_name[path]
+            elif path in self.pot_made_name:
+                values = collections.OrderedDict([('name', self.pot_made_name[path])] + list(values.items()))
+            out_file = 'herbal_reagents.dm' if path in self.pot_made else self.reagent_out.get(self.reagent_file.get(path, ''), 'reagents.dm')
+            if out_file == 'drinks.dm' and under(target, BASES['drink']['root']):
+                # Vibelin's aging of a drink (VA2b declares the var): what it becomes, as the module's reagent.
+                for theirs, ours in BASES['drink']['vars'].items():
+                    raw = (own.get(theirs) or '').strip().rstrip('/')
+                    if not raw or raw == 'null':
+                        continue
+                    aged = self.map_reagent(raw) if raw.startswith('/datum/reagent') else None
+                    aged = aged or self.reagent_new.get(raw)
+                    if aged:
+                        values[ours] = aged
+                    else:
+                        self.notes[f'drink {theirs} not in the module, left out: {raw}'] += 1
+            self.put_block(out_file, target, values)
             procs = sorted(self.vib_procs.get(path, ()))
             parent = target.rsplit('/', 1)[0]
             tg_parent = parent if parent in self.tg_known and parent != '/datum/reagent' else ''
@@ -1222,6 +1303,194 @@ class AlchemyPorter:
         for abstract in sorted(steps):
             self.put_block('bottles.dm', abstract, collections.OrderedDict(abstract_type=abstract))
 
+    # -- second pass (VA2a): the pot ---------------------------------------------------------------------------------
+
+    def time_number(self, tree, raw):
+        """A time of Vibelin (8 SECONDS, 1 MINUTES) in deciseconds."""
+        if raw is None:
+            return None
+        value = tree.src.expand(raw.strip())
+        for word, factor in (('DECISECONDS', '*1'), ('SECONDS', '*10'), ('MINUTES', '*600')):
+            value = re.sub(rf'\b{word}\b', factor, value)
+        return self.number(tree, value)
+
+    def pot_sources(self):
+        """Vibelin's pot recipes this pass takes: every concrete one of the pot files, then H2's "not ported / pot" rows."""
+        base = BASES['pot']
+        files = set(self.cfg.get('pot_recipe_files') or [])
+        chosen = collections.OrderedDict()
+        for path in self.vib_types(base['vibelin_root'], files):
+            chosen[path] = 'pot file'
+        for row in read_tsv(rel(self.cfg.get('pot_h2_list') or '')):
+            path = (row.get('recipe') or '').strip()
+            if row.get('status') == 'not ported' and row.get('kind') == 'pot' and under(path, base['vibelin_root']):
+                if path in self.vib.types and not self.vib.abstract(path):
+                    chosen.setdefault(path, 'H2 list')
+        return chosen
+
+    def pot_chain(self, path, var):
+        """A var of a Vibelin pot recipe set below the pot root (the root's and /datum/container_craft's defaults are the
+        module base's own): (raw value, the type that sets it) or (None, None)."""
+        root = BASES['pot']['vibelin_root']
+        step = path
+        while under(step, root) and step != root:
+            value = self.vib.types.get(step, {}).get(var)
+            if value is not None:
+                return value.strip(), step
+            step = step.rsplit('/', 1)[0]
+        return None, None
+
+    def module_fried(self):
+        """Items the module's fryer already makes or takes (survival/stews.dm deep_fry(): rogue_deep_fried_type of a food)."""
+        takes, makes = set(), set()
+        for path in self.mod.subtypes('/obj/item/reagent_containers/food', strict=False):
+            raw = (self.mod.types.get(path, {}).get('rogue_deep_fried_type') or '').strip().rstrip('/')
+            if raw.startswith('/'):
+                takes.add(path)
+                makes.add(raw)
+        return takes, makes
+
+    def pot_value(self, kind, raw, path, why, optional_lost):
+        """The module's text of a recipe var, or None (why gets the reason a required value failed)."""
+        if raw == 'null':
+            return 'null'
+        if kind == 'string':
+            return self.string(self.vib, raw)
+        if kind == 'number':
+            number = self.number(self.vib, raw)
+            return self.fmt(number) if number is not None else None
+        if kind == 'time':
+            number = self.time_number(self.vib, raw)
+            return self.fmt(number) if number is not None else None
+        if kind == 'flag':
+            value = self.vib.src.expand(raw)
+            return value if value in ('TRUE', 'FALSE', '0', '1') else None
+        if kind == 'reagent':
+            target = self.map_reagent(raw.rstrip('/')) if raw.startswith('/datum/reagent') else None
+            if not target:
+                why.append(f'its reagent {raw} is not in the module')
+            return target
+        if kind == 'item':
+            target = self.map_item(raw.rstrip('/')) if raw.startswith('/obj/') else None
+            if not target:
+                why.append(f'its item {raw} is not in the module')
+            return target
+        if kind in ('items', 'optional_items'):
+            pairs, missing = self.item_list(self.vib, raw)
+            if missing and kind == 'items':
+                why.append('its things are not in the module: ' + ', '.join(missing))
+                return None
+            optional_lost += missing
+            return self.list_text(pairs)
+        if kind in ('reagents', 'optional_reagents'):
+            pairs, missing = self.reagent_list(self.vib, raw)
+            if missing and kind == 'reagents':
+                why.append('its reagents are not in the module: ' + ', '.join(missing))
+                return None
+            optional_lost += missing
+            return self.list_text(pairs)
+        if kind == 'skill':
+            skill = raw.rstrip('/')
+            skill = self.cfg.get('skill_pairs', {}).get(skill, skill)
+            return skill if self.known(skill) else None
+        if kind == 'container':
+            container = raw.rstrip('/')
+            pot = self.cfg.get('pot_container')
+            if container.startswith('/obj/item/reagent_containers/glass/bucket/pot') or container == pot:
+                return pot
+            why.append(f'its container {container} is not the pot')
+            return None
+        return None
+
+    def port_pot(self):
+        base = BASES['pot']
+        root = base['root']
+        fried_takes, fried_makes = self.module_fried()
+        stew_inputs = self.module_stew_inputs()
+        stew_makes = self.module_stew_makes()
+        steps = set()
+        self.pot_rows = []
+        for path, source in self.pot_sources().items():
+            why, optional_lost, values = [], [], collections.OrderedDict()
+            for theirs, spec in base['vars'].items():
+                raw, _setter = self.pot_chain(path, theirs)
+                if spec is None:
+                    continue
+                ours, kind = spec
+                if raw is None:
+                    if kind == 'container':
+                        # The root's own container is the pot.
+                        continue
+                    continue
+                value = self.pot_value(kind, raw, path, why, optional_lost)
+                if value is None:
+                    if kind not in ('items', 'reagents', 'reagent', 'item', 'container'):
+                        self.notes[f'pot recipe var {theirs} not plain, left out: {raw}'] += 1
+                    continue
+                values[ours] = value
+            # The module's fryer already does what a frying recipe of Vibelin does (TASKS "ВА2", decision on frying).
+            needs = [k.rstrip('/') for k, _ in list_entries(self.pot_chain(path, 'requirements')[0])]
+            needs_mapped = [self.map_item(k) for k in needs]
+            output = values.get(base['vars']['output'][0])
+            if any(n in fried_takes for n in needs_mapped if n) or (output and output in fried_makes):
+                why.append("the module's fryer does it already (survival/stews.dm deep_fry())")
+            made = values.get(base['vars']['created_reagent'][0])
+            if made and any(n in stew_makes.get(made, ()) for n in needs_mapped if n):
+                why.append(f"a Ratwood stew makes {made} of its things already (survival/stews.dm)")
+            if not made and not output:
+                why.append('nothing to make')
+            if why:
+                self.row('pot', 'vibelin', path, '', 'not ported', '; '.join(dict.fromkeys(why)))
+                continue
+            target = root + path[len(base['vibelin_root']):]
+            overlap = sorted({n for n in needs_mapped if n and n in stew_inputs})
+            note = []
+            if optional_lost:
+                note.append('optional things not in the module, left out: ' + ', '.join(optional_lost))
+            if overlap:
+                note.append("a Ratwood stew takes " + ', '.join(overlap) + ': the pot takes it only for the exact set at heat')
+            self.put_block('pot_recipes.dm', target, values, '; '.join(note) if note else None)
+            self.remember('vibelin', path, target, f'pot recipe ({source})', 'recipe')
+            self.row('pot', 'vibelin', path, target, 'ported', '; '.join(note))
+            self.pot_rows.append({'target': target, 'vibelin': path, 'source': source, 'name': values.get('name', ''),
+                                  'created_reagent': values.get('created_reagent', ''), 'output': output or '',
+                                  'procs': ','.join(sorted(self.vib_procs.get(path, ()))), 'stew_overlap': ', '.join(overlap)})
+            step = target.rsplit('/', 1)[0]
+            while under(step, root) and step != root:
+                steps.add(step)
+                step = step.rsplit('/', 1)[0]
+        # The steps between the root and the recipes are abstract, as Vibelin's are (a step Vibelin makes concrete is written
+        # as a recipe only if it is one of the chosen).
+        for step in sorted(steps):
+            if step not in self.generated:
+                vstep = base['vibelin_root'] + step[len(root):]
+                procs = sorted(self.vib_procs.get(vstep, ()))
+                self.put_block('pot_recipes.dm', step, collections.OrderedDict(abstract_type=step),
+                               f"Vibelin's step; its procs: {', '.join(procs)}" if procs else None)
+
+    def module_stew_makes(self):
+        """Ratwood's stews of the module: the reagent -> the items (and their subtypes) it is made of."""
+        makes = collections.defaultdict(set)
+        stews = os.path.join(rel(self.cfg['module_scan']), 'survival', 'stews.dm')
+        if os.path.isfile(stews):
+            for line in open(stews, encoding='utf-8'):
+                head = re.match(r'\s*list\((/datum/reagent/[A-Za-z0-9_/]+),', line)
+                if not head:
+                    continue
+                for match in re.finditer(r'"(/obj/item/[A-Za-z0-9_/]+)"', line):
+                    makes[head.group(1)].update(self.mod.subtypes(match.group(1), strict=False))
+        return makes
+
+    def module_stew_inputs(self):
+        """The items Ratwood's stews take (survival/stews.dm init_rogue_stew_recipes(): the paths in quotes)."""
+        inputs = set()
+        stews = os.path.join(rel(self.cfg['module_scan']), 'survival', 'stews.dm')
+        if os.path.isfile(stews):
+            for match in re.finditer(r'"(/obj/item/[A-Za-z0-9_/]+)"', open(stews, encoding='utf-8').read()):
+                for path in self.mod.subtypes(match.group(1), strict=False):
+                    inputs.add(path)
+        return inputs
+
     # -- checks ----------------------------------------------------------------------------------------------------
 
     def check_names(self):
@@ -1326,6 +1595,7 @@ class AlchemyPorter:
         self.port_distillation()
         self.port_reactions()
         self.port_bottles()
+        self.port_pot()
         names = self.check_names()
         reactions = self.check_reactions()
         paths = self.check_paths()
@@ -1338,9 +1608,14 @@ class AlchemyPorter:
               f'{len(reactions)} reaction conflicts, {len(overlaps)} items claimed by two precursors, {len(paths)} generated paths declared elsewhere')
         for what, times in self.notes.most_common():
             print(f'  note ({times}): {what}')
+        # A dry run writes nothing into --out: the data it would write, path_map.json and the tables go under --lists
+        # (<lists>/dry_run/), the sprite sheets it would copy are only listed there.
+        out_dir = self.out_dir
         if dry_run:
-            return
-        os.makedirs(self.out_dir, exist_ok=True)
+            if not lists:
+                return
+            out_dir = os.path.join(lists, 'dry_run')
+        os.makedirs(out_dir, exist_ok=True)
         header = ('// Written by modular_redtard/tools/port_vibelin_alchemy.py from Vibelin (Vanderlin){extra}; do not edit by hand.\n'
                   '// Values of vars only: the bases and every proc are the module\'s alchemy code (see BASES in the script).\n')
         about = {
@@ -1351,27 +1626,33 @@ class AlchemyPorter:
             'distillation_recipes.dm': 'Distillation in the still (Vibelin recipes/distillation/).', 'reactions.dm': 'Mixing reactions (Vibelin recipes/), on TG\'s reaction holder.',
             'reagents.dm': 'Reagent data (name, description, colour, taste, smell); behaviour, temp and thresholds are VA1a\'s.',
             'ingredients.dm': 'Vibelin ingredients the module lacks.', 'bottles.dm': 'Vibelin\'s filled bottles of the alchemy shelf the module lacks.',
+            'herbal_reagents.dm': 'Herbal reagents and teas (Vibelin herbal_recipes.dm, Teas_and_Brews.dm): data; behaviour is alchemy/herbal.dm (VA2a).',
+            'drinks.dm': 'Drinks (Vibelin alcohol_reagents.dm, drink_reagents.dm) the module lacks: data and age_path; behaviour is VA2b\'s.',
+            'pot_recipes.dm': 'Pot recipes (Vibelin container_craft cooking_pot/: herbal, oils, poisons, and the pot dishes of block H2) on the base of alchemy/herbal_pot.dm.',
         }
         for file, blocks in self.blocks.items():
             extra = ' and Azure Peak' if file == 'grind_recipes.dm' else ''
             text = header.format(extra=extra) + f'// {about.get(file, "")}\n\n'
             text += '\n'.join('\n'.join(lines) + '\n' for _p, lines in sorted(blocks, key=lambda b: b[0]))
-            with open(os.path.join(self.out_dir, file), 'w', encoding='utf-8', newline='\n') as handle:
+            with open(os.path.join(out_dir, file), 'w', encoding='utf-8', newline='\n') as handle:
                 handle.write(text)
         for ref in self.cfg.get('always_copy', []):
             source = os.path.join(self.vib_root, ref)
             if os.path.isfile(source):
                 self.copies[source] = os.path.join(self.out_dir, 'icons', ref[len('icons/'):] if ref.startswith('icons/') else ref)
-        for source, target in self.copies.items():
+        if dry_run:
+            with open(os.path.join(out_dir, 'icons_to_copy.txt'), 'w', encoding='utf-8', newline='\n') as handle:
+                handle.write(''.join(f'{os.path.relpath(src, REPO)} -> {os.path.relpath(dst, REPO)}\n' for src, dst in sorted(self.copies.items())))
+        for source, target in ({} if dry_run else self.copies).items():
             os.makedirs(os.path.dirname(target), exist_ok=True)
             shutil.copyfile(source, target)
-        with open(os.path.join(self.out_dir, 'path_map.json'), 'w', encoding='utf-8', newline='\n') as handle:
+        with open(os.path.join(out_dir, 'path_map.json'), 'w', encoding='utf-8', newline='\n') as handle:
             json.dump({'about': 'Vibelin path (azure:path for Azure Peak) -> the module path this alchemy port uses; written by port_vibelin_alchemy.py.',
                        'bases': {k: {'root': v['root'], 'owner': v['owner']} for k, v in BASES.items()},
                        'paths': self.path_map}, handle, indent=1, ensure_ascii=False)
             handle.write('\n')
         includes = [f'#include "{self.final_dir.replace("modular_redtard/", "").replace("/", chr(92))}{chr(92)}{f}"' for f in FILE_ORDER if f in self.blocks]
-        with open(os.path.join(self.out_dir, 'includes.txt'), 'w', encoding='utf-8', newline='\n') as handle:
+        with open(os.path.join(out_dir, 'includes.txt'), 'w', encoding='utf-8', newline='\n') as handle:
             handle.write('\n'.join(includes) + '\n')
         if lists:
             write_tsv(os.path.join(lists, 'va1g_rows.tsv'), ['kind', 'source', 'path', 'target', 'status', 'reason'], self.rows)
@@ -1381,11 +1662,14 @@ class AlchemyPorter:
             write_tsv(os.path.join(lists, 'va1g_reaction_conflicts.tsv'), ['reaction', 'with', 'where'], reactions)
             write_tsv(os.path.join(lists, 'va1g_precursor_overlaps.tsv'), ['item', 'precursors'], overlaps)
             write_tsv(os.path.join(lists, 'va1g_path_clashes.tsv'), ['path', 'declared'], paths)
+            write_tsv(os.path.join(lists, 'va2a_pot_recipes.tsv'), ['target', 'vibelin', 'source', 'name', 'created_reagent', 'output', 'procs', 'stew_overlap'],
+                      getattr(self, 'pot_rows', []))
             print(f'lists -> {lists}')
 
 
-FILE_ORDER = ['essences.dm', 'essence_combinations.dm', 'reagents.dm', 'ingredients.dm', 'precursors.dm', 'infusion_recipes.dm',
-              'cauldron_recipes.dm', 'grind_recipes.dm', 'distillation_recipes.dm', 'reactions.dm', 'bottles.dm']
+FILE_ORDER = ['essences.dm', 'essence_combinations.dm', 'reagents.dm', 'herbal_reagents.dm', 'drinks.dm', 'ingredients.dm', 'precursors.dm',
+              'infusion_recipes.dm', 'cauldron_recipes.dm', 'grind_recipes.dm', 'distillation_recipes.dm', 'reactions.dm', 'bottles.dm',
+              'pot_recipes.dm']
 
 
 def conflict(r1, r2):
@@ -1430,8 +1714,25 @@ def load_config(path, out_dir):
         cfg = json.load(open(path, encoding='utf-8'))
         merged = dict(DEFAULT_CONFIG)
         merged.update(cfg)
+        # The second pass (VA2a) takes the herbal, tea and drink files: an alchemy_port.json of the first pass still names them
+        # among the files left for later.
+        later = dict(merged.get('reagent_files_later') or {})
+        for key in VA2_REAGENT_OUT:
+            for f in merged.get(key) or DEFAULT_CONFIG[key]:
+                later.pop(f, None)
+        merged['reagent_files_later'] = later
+        overwrite = list(merged.get('module_overwrite_files') or [])
+        overwrite += [f for f in merged.get('va2_overwrite_files') or DEFAULT_CONFIG['va2_overwrite_files'] if f not in overwrite]
+        merged['module_overwrite_files'] = overwrite
+        pairs = dict(merged.get('reagent_pairs') or {})
+        for k, v in (merged.get('va2_reagent_pairs') or DEFAULT_CONFIG['va2_reagent_pairs']).items():
+            pairs.setdefault(k, v)
+        merged['reagent_pairs'] = pairs
         return merged, None
-    return dict(DEFAULT_CONFIG), os.path.join(out_dir, 'alchemy_port.json')
+    fresh = dict(DEFAULT_CONFIG)
+    fresh['reagent_pairs'] = {**DEFAULT_CONFIG['va2_reagent_pairs'], **DEFAULT_CONFIG['reagent_pairs']}
+    fresh['module_overwrite_files'] = DEFAULT_CONFIG['module_overwrite_files'] + [f for f in DEFAULT_CONFIG['va2_overwrite_files'] if f not in DEFAULT_CONFIG['module_overwrite_files']]
+    return fresh, os.path.join(out_dir, 'alchemy_port.json')
 
 
 def main():
@@ -1441,7 +1742,7 @@ def main():
     parser.add_argument('--config', help='alchemy_port.json to use (default <out>/alchemy_port.json)')
     parser.add_argument('--extra-scan', action='append', default=[], metavar='DIR',
                         help='a draft tree laid out like the repository root (DIR/modular_redtard/...) scanned as part of the module; repeatable')
-    parser.add_argument('--dry-run', action='store_true')
+    parser.add_argument('--dry-run', action='store_true', help='write nothing into --out: the would-be output goes to <lists>/dry_run/')
     args = parser.parse_args()
     out_dir = os.path.abspath(args.out)
     cfg, write_to = load_config(args.config or os.path.join(out_dir, 'alchemy_port.json'), out_dir)
