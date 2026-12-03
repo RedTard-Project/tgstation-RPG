@@ -1,18 +1,7 @@
-// Vibelin's container crafting (datums/components/container_craft/: _container_craft.dm, craft_operation_datum.dm,
-// recipes/_base.dm, recipes/cooking_pot/_cooking_pot.dm) on the module's pot only (block VA2, contract A2). The recipes are data:
-// tools/port_vibelin_alchemy.py writes them under /datum/container_craft/cooking (alchemy/vibelin/pot_recipes.dm), this file
-// declares the bases and does the cooking.
-//
-// The module's pot is no storage, as Vibelin's is: a thing goes into it from the hearth by the same act as into a stew
-// (survival/stews.dm pot_interaction() asks rogue_container_craft_try() first) and lies in its contents; a right click on the
-// pot (off the hearth) takes the things back. A pot recipe is tried whenever a thing goes in and whenever the pot grows hot
-// enough for a recipe (COMSIG_REAGENTS_TEMP_CHANGE), and cooks on a timer, with no process(). Taken off the hearth, the pot
-// stops every cooking in it, as Vibelin's stops when it cools. Ratwood's stews, tallow and frying stay as they are: a thing
-// they take goes into the pot only when a pot recipe starts with it there and then (an exact set at its heat).
-//
-// Medieval maps only (rogue_survival_enabled()): elsewhere rogue_container_craft_try() does nothing and no pot gets the component.
+// The herbal pot: container crafting on the module's pot, medieval maps only. A thing goes in from the hearth
+// (survival/stews.dm pot_interaction() asks rogue_container_craft_try() first); a recipe cooks on a timer once its heat is
+// reached. The recipes are generated data.
 
-/// Vibelin's numbers of the pot (alch_herb_*), read once and again only when the mechanics revision moves (survival/sleep.dm).
 /proc/rogue_herb_numbers()
 	RETURN_TYPE(/datum/rogue_herb_numbers)
 	var/static/datum/rogue_herb_numbers/numbers
@@ -24,12 +13,8 @@
 
 /datum/rogue_herb_numbers
 	var/revision = -1
-	/// How many things the pot holds (Vibelin's pot storage, a grid of three by three).
 	var/capacity
-	/// Experience of the skill of a recipe per point of intelligence (Vibelin add_sleep_experience(INT * 0.5)).
 	var/xp_per_int
-	/// Vibelin's quality_calculator/cooking: the weight of the skill, of the quality of the reagents in the pot, of the
-	/// recipe's quality_modifier, and the highest quality.
 	var/quality_skill
 	var/quality_reagent
 	var/quality_recipe
@@ -49,7 +34,6 @@
 
 GLOBAL_LIST_INIT(container_craft_to_singleton, init_container_crafts())
 
-/// Vibelin init_container_crafts(): every concrete recipe type -> its one instance.
 /proc/init_container_crafts()
 	var/list/recipes = list()
 	for(var/datum/container_craft/craft as anything in subtypesof(/datum/container_craft))
@@ -84,9 +68,7 @@ GLOBAL_LIST_INIT(container_craft_to_singleton, init_container_crafts())
 	/// At most this many optional things a craft; 0 for no limit.
 	var/max_optionals = 0
 	var/crafting_time = 0
-	/// FALSE: tried after the rest (Vibelin's fallback recipes).
 	var/craft_priority = TRUE
-	/// What the container is (Vibelin's guides; the module's pot takes the recipes of the pot only, see the generator).
 	var/atom/movable/required_container
 	var/craft_verb
 	var/complete_message = "Something smells good!"
@@ -113,8 +95,6 @@ GLOBAL_LIST_INIT(container_craft_to_singleton, init_container_crafts())
 			return FALSE
 	return TRUE
 
-/// Vibelin try_craft() without starting anything: how many times the recipe can be made of these item types (type -> count) in
-/// the container now; 0 when it cannot.
 /datum/container_craft/proc/craft_multiplier(obj/item/crafter, list/pathed_items)
 	if(!reagents_met(crafter))
 		return 0
@@ -150,7 +130,6 @@ GLOBAL_LIST_INIT(container_craft_to_singleton, init_container_crafts())
 		return 0
 	return highest_multiplier
 
-/// Vibelin check_failure(): TRUE when the craft fails at its end.
 /datum/container_craft/proc/check_failure(obj/item/crafter, mob/living/user)
 	return FALSE
 
@@ -160,8 +139,6 @@ GLOBAL_LIST_INIT(container_craft_to_singleton, init_container_crafts())
 /datum/container_craft/proc/fail_message(obj/item/crafter)
 	crafter.visible_message(span_warning("The [LOWER_TEXT(name)] stops cooking."))
 
-/// Vibelin execute_craft_completion(): each time of the multiplier, the things and reagents of one craft are used up and the
-/// product made.
 /datum/container_craft/proc/execute_craft_completion(obj/item/crafter, mob/living/initiator, estimated_multiplier)
 	var/datum/rogue_herb_numbers/numbers = rogue_herb_numbers()
 	for(var/i in 1 to estimated_multiplier)
@@ -194,7 +171,6 @@ GLOBAL_LIST_INIT(container_craft_to_singleton, init_container_crafts())
 					items_found++
 			if(items_found < amount_needed)
 				return FALSE
-		// The optionals, up to max_optionals: exact ones, then wildcards, then reagents (Vibelin's order).
 		var/list/potential_optionals = list()
 		for(var/opt_req in optional_requirements)
 			if(stored_items[opt_req] >= optional_requirements[opt_req])
@@ -252,8 +228,6 @@ GLOBAL_LIST_INIT(container_craft_to_singleton, init_container_crafts())
 	spot?.visible_message(span_green(complete_message))
 	return TRUE
 
-/// Vibelin create_item(): output_amount of the output, by the container. The module's food has no quality nor freshness of
-/// Vibelin's, so an item comes as its type makes it.
 /datum/container_craft/proc/create_item(obj/item/crafter, mob/living/initiator, list/found_optional_requirements, list/found_optional_wildcards, list/found_optional_reagents, list/removing_items)
 	if(!output)
 		return
@@ -262,7 +236,6 @@ GLOBAL_LIST_INIT(container_craft_to_singleton, init_container_crafts())
 		var/atom/created_output = new output(spot)
 		after_craft(created_output, crafter, initiator, found_optional_requirements, found_optional_wildcards, found_optional_reagents, removing_items)
 
-/// What a recipe does besides, with the optionals it found (Vibelin's extension point).
 /datum/container_craft/proc/after_craft(atom/created_output, obj/item/crafter, mob/living/initiator, list/found_optional_requirements, list/found_optional_wildcards, list/found_optional_reagents, list/removing_items)
 	return
 
@@ -308,9 +281,6 @@ GLOBAL_LIST_INIT(container_craft_to_singleton, init_container_crafts())
 		after_craft(null, crafter, initiator, found_optional_requirements, found_optional_wildcards, found_optional_reagents, removing_items)
 	playsound(crafter, 'sound/effects/bubbles/bubbles.ogg', 30, TRUE)
 
-/// Vibelin calculate_reagent_quality() (quality_calculator/cooking): the cook's skill, the best quality among the reagents in
-/// the pot and the recipe's modifier, no higher than one over the skill; Vibelin's ingredient quality and freshness are none
-/// here (the module's food has neither). COOK_QUALITY_NORMAL (1) at the least.
 /datum/container_craft/cooking/proc/calculate_reagent_quality(obj/item/crafter, mob/living/initiator)
 	var/datum/rogue_herb_numbers/numbers = rogue_herb_numbers()
 	var/reagent_quality = 0
@@ -322,7 +292,6 @@ GLOBAL_LIST_INIT(container_craft_to_singleton, init_container_crafts())
 	quality = min(numbers.quality_max, 1 + skill, quality)
 	return clamp(quality, 1, numbers.quality_max)
 
-/// Vibelin cooking after_craft(): the product is named after the optional things that went into it.
 /datum/container_craft/cooking/after_craft(atom/created_output, obj/item/crafter, mob/living/initiator, list/found_optional_requirements, list/found_optional_wildcards, list/found_optional_reagents, list/removing_items)
 	. = ..()
 	if(!created_reagent || !length(found_optional_wildcards))
@@ -342,13 +311,12 @@ GLOBAL_LIST_INIT(container_craft_to_singleton, init_container_crafts())
 	LAZYSET(found_product.data, "custom_name", found_product.name)
 	LAZYSET(found_product.data, "custom_tastes", found_product.taste_description)
 
-// ---------------------------------------------------------------------------------------------------------------------------
-// One craft in progress (Vibelin's container_craft_operation), on a timer instead of SSprocessing.
 
 /datum/container_craft_operation
 	var/obj/item/crafter
 	var/datum/container_craft/recipe
-	var/mob/living/initiator
+	/// The cook, weakly: a craft lasts long enough for its cook to be deleted.
+	var/datum/weakref/initiator_ref
 	var/estimated_multiplier = 1
 	/// The things of the container this craft keeps for itself.
 	var/list/obj/item/stored_items
@@ -358,7 +326,7 @@ GLOBAL_LIST_INIT(container_craft_to_singleton, init_container_crafts())
 /datum/container_craft_operation/New(obj/item/crafter, datum/container_craft/recipe, mob/living/initiator, estimated_multiplier, list/obj/item/reserved_items)
 	src.crafter = crafter
 	src.recipe = recipe
-	src.initiator = initiator
+	initiator_ref = WEAKREF(initiator)
 	src.estimated_multiplier = estimated_multiplier
 	stored_items = list()
 	var/list/wildcard_paths = list()
@@ -400,12 +368,12 @@ GLOBAL_LIST_INIT(container_craft_to_singleton, init_container_crafts())
 			recipe.fail_message(crafter)
 			qdel(src)
 			return
-	if(QDELETED(crafter) || recipe.check_failure(crafter, initiator))
+	var/mob/living/cook = initiator_ref?.resolve()
+	if(QDELETED(crafter) || recipe.check_failure(crafter, cook))
 		if(!QDELETED(crafter))
 			recipe.fail_message(crafter)
 		qdel(src)
 		return
-	var/mob/living/cook = initiator
 	recipe.execute_craft_completion(crafter, cook, estimated_multiplier)
 	qdel(src)
 	component?.attempt_crafts(cook)
@@ -426,7 +394,7 @@ GLOBAL_LIST_INIT(container_craft_to_singleton, init_container_crafts())
 	component?.operations -= src
 	crafter = null
 	recipe = null
-	initiator = null
+	initiator_ref = null
 	stored_items = null
 	return ..()
 
@@ -441,6 +409,8 @@ GLOBAL_LIST_INIT(container_craft_to_singleton, init_container_crafts())
 	var/list/start_temperatures
 	/// The crafts cooking in the container now.
 	var/list/datum/container_craft_operation/operations
+	/// The heat of the container when the component last looked, kelvin (expose_temperature() sends old and new alike).
+	var/last_heat = 0
 
 /datum/component/container_craft/Initialize(list/recipes, temperature_listener = TRUE)
 	if(!isitem(parent) || !length(recipes))
@@ -462,6 +432,7 @@ GLOBAL_LIST_INIT(container_craft_to_singleton, init_container_crafts())
 			temperatures |= cooking.required_chem_temp
 	start_temperatures = sortTim(temperatures, GLOBAL_PROC_REF(cmp_numeric_asc))
 	var/obj/item/host = parent
+	last_heat = host.reagents?.chem_temp || 0
 	if(temperature_listener && host.reagents)
 		RegisterSignal(host.reagents, COMSIG_REAGENTS_TEMP_CHANGE, PROC_REF(on_temperature))
 
@@ -518,7 +489,6 @@ GLOBAL_LIST_INIT(container_craft_to_singleton, init_container_crafts())
 			return TRUE
 	return FALSE
 
-/// Vibelin attempt_crafts(): starts the first recipe the free things of the container make, if any.
 /datum/component/container_craft/proc/attempt_crafts(mob/living/user)
 	var/obj/item/host = parent
 	if(QDELETED(host) || !length(host.contents) || !istype(host.loc, /obj/machinery/light/rogue/hearth))
@@ -536,16 +506,21 @@ GLOBAL_LIST_INIT(container_craft_to_singleton, init_container_crafts())
 
 /datum/component/container_craft/proc/on_temperature(datum/reagents/source, new_temperature, old_temperature)
 	SIGNAL_HANDLER
-	if(isnull(old_temperature) || new_temperature <= old_temperature)
+	heat_changed(source.chem_temp)
+
+/// The heat of the pot rose (the hearth's tick in survival/cooking.dm, or the reagents' signal): over a recipe's start, try again.
+/datum/component/container_craft/proc/heat_changed(new_temperature)
+	var/previous = last_heat
+	last_heat = new_temperature
+	if(new_temperature <= previous)
 		return
 	for(var/threshold in start_temperatures)
 		if(threshold > new_temperature)
 			return
-		if(threshold > old_temperature)
+		if(threshold > previous)
 			INVOKE_ASYNC(src, PROC_REF(attempt_crafts))
 			return
 
-/// Taken off the hearth, the pot stops cooking (Vibelin's cools and fails); set back on it, it tries again.
 /datum/component/container_craft/proc/on_moved(atom/movable/source, atom/old_loc, dir, forced, list/old_locs)
 	SIGNAL_HANDLER
 	if(!istype(source.loc, /obj/machinery/light/rogue/hearth))
@@ -591,9 +566,6 @@ GLOBAL_LIST_INIT(container_craft_to_singleton, init_container_crafts())
 	for(var/obj/item/item in host.contents)
 		item.forceMove(spot)
 
-/// The hearth's offer of a thing (rogue_container_craft_try()): a thing no pot recipe takes is not taken (NONE); a thing Ratwood's
-/// stew, tallow or frying would take goes in only when a pot recipe starts with it there and then; any other goes in while the
-/// pot has room, and the pot tries its recipes.
 /datum/component/container_craft/proc/offer(mob/living/user, obj/item/tool)
 	var/obj/item/host = parent
 	if(!takes_item(tool))
@@ -613,15 +585,12 @@ GLOBAL_LIST_INIT(container_craft_to_singleton, init_container_crafts())
 	attempt_crafts(user)
 	return ITEM_INTERACT_SUCCESS
 
-/// Whether Ratwood's pot on the hearth already does something with the thing (survival/stews.dm pot_interaction(): tallow,
-/// frying, a stew).
 /proc/rogue_hearth_takes(obj/item/tool)
 	var/obj/item/reagent_containers/food/food = tool
 	if(istype(food) && (food.rogue_fat_yield || food.rogue_deep_fried_type))
 		return TRUE
 	return !!rogue_stew_recipe_for(tool)
 
-/// The pot's recipes (Vibelin's pot takes every concrete recipe of /datum/container_craft/cooking whose container is a pot).
 /proc/rogue_pot_recipes()
 	var/static/list/recipes
 	if(isnull(recipes))
@@ -647,7 +616,6 @@ GLOBAL_LIST_INIT(container_craft_to_singleton, init_container_crafts())
 			return NONE
 	return crafter.offer(user, tool)
 
-/// Vibelin's teas: sugar and milk that went in are in the tea's name.
 /datum/container_craft/cooking/tea/after_craft(atom/created_output, obj/item/crafter, mob/living/initiator, list/found_optional_requirements, list/found_optional_wildcards, list/found_optional_reagents, list/removing_items)
 	if(!length(found_optional_requirements) && !length(found_optional_reagents))
 		return

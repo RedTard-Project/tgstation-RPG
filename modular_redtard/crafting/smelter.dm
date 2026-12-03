@@ -165,13 +165,17 @@
 		var/mean_quality = ROGUE_SMELT_SPOIL
 		var/list/load = contained
 		contained = list()
+		var/transmuted = FALSE
 		for(var/obj/item/inside as anything in load)
 			mean_quality += load[inside]
+			transmuted = transmuted || inside.rogue_transmuted
 		mean_quality = floor(mean_quality / length(load))
 		for(var/obj/item/inside as anything in load)
 			qdel(inside)
 		for(var/i in 1 to alloy_count(alloy))
 			var/obj/item/made = new alloy(src, mean_quality)
+			if(transmuted)
+				made.rogue_mark_transmuted()
 			contained[made] = mean_quality
 	else
 		for(var/obj/item/inside as anything in contained.Copy())
@@ -180,6 +184,7 @@
 			var/quality = contained[inside]
 			contained -= inside
 			var/obj/item/made = new inside.smeltresult(src, quality)
+			inside.rogue_pass_transmuted(made)
 			contained[made] = quality
 			qdel(inside)
 	playsound(src, SMELTER_DONE_SOUND, 100, FALSE)

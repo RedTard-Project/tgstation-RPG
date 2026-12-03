@@ -165,10 +165,14 @@ GLOBAL_LIST_INIT(rogue_stew_recipes, init_rogue_stew_recipes())
 
 /// Ratwood hearth attackby() with a pot on it (rogue_fires.dm, "Stew + Deep Frying"): fat melts into tallow in a dry pot, food
 /// with a deep fried form fries in tallow, a stew ingredient goes into boiling water. NONE when the item is none of these.
+/// A pot recipe (alchemy/herbal_pot.dm) is tried first.
 /obj/machinery/light/rogue/hearth/proc/pot_interaction(mob/living/user, obj/item/tool)
 	var/obj/item/reagent_containers/glass/bucket/pot/pot = attachment
 	if(!istype(pot) || (tool.item_flags & ABSTRACT) || HAS_TRAIT(tool, TRAIT_NODROP))
 		return NONE
+	. = pot.rogue_container_craft_try(user, tool)
+	if(.)
+		return .
 	var/divisor = rogue_cook_divisor(user)
 	var/obj/item/reagent_containers/food/food = tool
 	if(istype(food))

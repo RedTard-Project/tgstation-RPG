@@ -1,6 +1,8 @@
 #include "alchemy\vibelin\essences.dm"
 #include "alchemy\vibelin\essence_combinations.dm"
 #include "alchemy\vibelin\reagents.dm"
+#include "alchemy\vibelin\herbal_reagents.dm"
+#include "alchemy\vibelin\drinks.dm"
 #include "alchemy\vibelin\ingredients.dm"
 #include "alchemy\vibelin\precursors.dm"
 #include "alchemy\vibelin\infusion_recipes.dm"
@@ -9,3 +11,4 @@
 #include "alchemy\vibelin\distillation_recipes.dm"
 #include "alchemy\vibelin\reactions.dm"
 #include "alchemy\vibelin\bottles.dm"
+#include "alchemy\vibelin\pot_recipes.dm"

@@ -203,8 +203,9 @@ DEFAULT_CONFIG = {
     # The pot recipes go into the module's pot: Vibelin's pot and its kin are it.
     'pot_container': '/obj/item/reagent_containers/glass/bucket/pot',
     # Module files that take the data of their reagents from this run besides module_overwrite_files (the second pass's
-    # behaviour of herbal reagents and teas, VA2a): added to it whatever an older alchemy_port.json says.
-    'va2_overwrite_files': ['modular_redtard/alchemy/herbal.dm'],
+    # behaviour of herbal reagents and teas, VA2a; the statuses of the skill elixirs, VA2g): added to it whatever an older
+    # alchemy_port.json says.
+    'va2_overwrite_files': ['modular_redtard/alchemy/herbal.dm', 'modular_redtard/alchemy/skill_elixirs.dm'],
     # Second pass's pairs, added to reagent_pairs: Vibelin's herbal rosa water is Ratwood's rosa water of the module (same name).
     'va2_reagent_pairs': {'/datum/reagent/medicine/herbal/simple_rosa': '/datum/reagent/medicine/rosawater'},
     # The reagents the pot recipes make are data of this run too (the soups of the dishes of block H2), into herbal_reagents.dm.

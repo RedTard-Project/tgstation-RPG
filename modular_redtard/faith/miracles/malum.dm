@@ -101,7 +101,8 @@
 			return fail("[thing] will not melt.")
 		var/turf/where = get_turf(thing)
 		rogue_malum_message(caster, "After [caster]'s incantation, [thing] glows brightly and melts into an ingot.")
-		new thing.smeltresult(where)
+		var/obj/item/made = new thing.smeltresult(where)
+		thing.rogue_pass_transmuted(made)
 		do_sparks(1, TRUE, where)
 		qdel(thing)
 		return

@@ -76,6 +76,8 @@ PATH_FILES = {
 	"magic/spellcraft.dm": "magic_items.txt",
 	"magic/spell_items.dm": "magic_items.txt",
 	"magic/antimagic.dm": "magic_items.txt",
+	# Block VA2 (transmutation, VA2v): its numbers go to transmutation.txt.
+	"alchemy/transmutation/": "transmutation.txt",
 }
 
 TIME_UNITS = {"MILLISECONDS": "*0.01", "DECISECONDS": "*1", "SECONDS": "*10", "MINUTES": "*600", "HOURS": "*36000"}

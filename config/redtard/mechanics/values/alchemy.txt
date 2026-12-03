@@ -1357,3 +1357,695 @@ alch_brew_smell_slight = 10
 
 # Units a second the alembic turns a reagent with a distillation recipe into the recipe's results (Vibelin distillation_rate).
 alch_brew_still_rate = 10
+
+# --- From the code of modular_redtard (code_numbers.py, list va2a)
+
+# Bruises healed by symphitum tea a Vibelin tick of two seconds (the sign is the code's).
+alch_herb_symphitum_brute = 10
+
+# Burns healed by symphitum tea a Vibelin tick of two seconds (the sign is the code's).
+alch_herb_symphitum_burn = 10
+
+# Toxins healed by taraxacum extract a Vibelin tick of two seconds (the sign is the code's).
+alch_herb_taraxacum_tox = 10
+
+# Bruises healed by taraxacum extract a Vibelin tick of two seconds (the sign is the code's).
+alch_herb_taraxacum_brute = 10
+
+# Stamina restored by urtica brew a Vibelin tick of two seconds (the sign is the code's).
+alch_herb_urtica_stamina = 10
+
+# Mana restored by hypericum tonic a Vibelin tick of two seconds (the sign is the code's).
+alch_herb_hypericum_mana = 10
+
+# Stamina restored by hypericum tonic a Vibelin tick of two seconds (the sign is the code's).
+alch_herb_hypericum_stamina = 10
+
+# Nausea eased by mentha tea a Vibelin tick of two seconds (the sign is the code's).
+alch_herb_mentha_nausea = 10
+
+# Mana restored by mentha tea a Vibelin tick of two seconds (the sign is the code's).
+alch_herb_mentha_mana = 10
+
+# Eye damage healed by euphrasia eye wash a Vibelin tick of two seconds (the sign is the code's).
+alch_herb_euphrasia_eyes = 10
+
+# Stamina restored by euphrasia eye wash a Vibelin tick of two seconds (the sign is the code's).
+alch_herb_euphrasia_stamina = 10
+
+# Stamina drained by valeriana sleep draught a Vibelin tick of two seconds (the sign is the code's).
+alch_herb_valeriana_stamina = 10
+
+# Bruises healed by herbalist's panacea a Vibelin tick of two seconds (the sign is the code's).
+alch_herb_panacea_brute = 10
+
+# Burns healed by herbalist's panacea a Vibelin tick of two seconds (the sign is the code's).
+alch_herb_panacea_burn = 10
+
+# Toxins healed by herbalist's panacea a Vibelin tick of two seconds (the sign is the code's).
+alch_herb_panacea_tox = 10
+
+# Suffocation healed by herbalist's panacea a Vibelin tick of two seconds (the sign is the code's).
+alch_herb_panacea_oxy = 10
+
+# Stamina drained by herbalist's panacea a Vibelin tick of two seconds (the sign is the code's).
+alch_herb_panacea_stamina = 10
+
+# Toxins healed by witch's bane a Vibelin tick of two seconds (the sign is the code's).
+alch_herb_witchesbane_tox = 10
+
+# Stamina drained by mentha cooling oil a Vibelin tick of two seconds (the sign is the code's).
+alch_herb_menthaoil_stamina = 10
+
+# Toxins healed by purification draught a Vibelin tick of two seconds (the sign is the code's).
+alch_herb_purification_tox = 10
+
+# Brain damage healed by salvia wisdom tonic a Vibelin tick of two seconds (the sign is the code's).
+alch_herb_salvia_brain = 10
+
+# Bruises healed by salvia wisdom tonic a Vibelin tick of two seconds (the sign is the code's).
+alch_herb_salvia_brute = 10
+
+# Bruises healed by artemisia luck tonic a Vibelin tick of two seconds (the sign is the code's).
+alch_herb_artemisia_brute = 10
+
+# Stamina restored by artemisia luck tonic a Vibelin tick of two seconds (the sign is the code's).
+alch_herb_artemisia_stamina = 10
+
+# Nausea added by euphorbia strength tonic a Vibelin tick of two seconds (the sign is the code's).
+alch_herb_euphorbia_nausea = 10
+
+# Stamina drained by benedictus vigor a Vibelin tick of two seconds (the sign is the code's).
+alch_herb_benedictus_stamina = 10
+
+# Stamina restored by battle stimulant a Vibelin tick of two seconds (the sign is the code's).
+alch_herb_battlestim_stamina = 10
+
+# Nausea added by weak atropa extract a Vibelin tick of two seconds (the sign is the code's).
+alch_herb_weakatropa_nausea = 10
+
+# Toxin damage dealt by weak atropa extract a Vibelin tick of two seconds (the sign is the code's).
+alch_herb_weakatropa_tox = 10
+
+# Nausea added by matricaria irritant a Vibelin tick of two seconds (the sign is the code's).
+alch_herb_matricaria_nausea = 10
+
+# Stamina drained by matricaria irritant a Vibelin tick of two seconds (the sign is the code's).
+alch_herb_matricaria_stamina = 10
+
+# Toxin damage dealt by atropa death draught a Vibelin tick of two seconds (the sign is the code's).
+alch_herb_atropa_tox = 10
+
+# Toxin damage dealt by swamp miasma a Vibelin tick of two seconds (the sign is the code's).
+alch_herb_miasma_tox = 10
+
+# Stamina drained by tranquilliser a Vibelin tick of two seconds (the sign is the code's).
+alch_herb_tranq_stamina = 10
+
+# Toxin damage dealt by ghoul powder a Vibelin tick of two seconds (the sign is the code's).
+alch_herb_ghoul_tox = 10
+
+# Wound health mended by taraxacum-mentha tea a Vibelin tick of two seconds (the sign is the code's).
+alch_herb_taraxamint_wounds = 10
+
+# Burns healed by taraxacum-mentha tea a Vibelin tick of two seconds (the sign is the code's).
+alch_herb_taraxamint_burn = 10
+
+# Brain damage healed by taraxacum-mentha tea a Vibelin tick of two seconds (the sign is the code's).
+alch_herb_taraxamint_brain = 10
+
+# Toxins healed by taraxacum-mentha tea a Vibelin tick of two seconds (the sign is the code's).
+alch_herb_taraxamint_tox = 10
+
+# Mana restored by manabloom tea a Vibelin tick of two seconds (the sign is the code's).
+alch_herb_manabloomtea_mana = 10
+
+# Power of the antibiotic effect taraxacum extract keeps in the body while it lasts.
+alch_herb_taraxacum_ce_antibiotic = 10
+
+# Power of the blood restoring effect urtica brew keeps in the body while it lasts.
+alch_herb_urtica_ce_bloodrestore = 10
+
+# Power of the stimulant effect urtica brew keeps in the body while it lasts.
+alch_herb_urtica_ce_stimulant = 10
+
+# Power of the oxygenating effect hypericum tonic keeps in the body while it lasts.
+alch_herb_hypericum_ce_oxygen = 10
+
+# Power of the energetic effect mentha tea keeps in the body while it lasts.
+alch_herb_mentha_ce_energetic = 10
+
+# Power of the stabilising effect mentha tea keeps in the body while it lasts.
+alch_herb_mentha_ce_stable = 10
+
+# Power of the oxygenating effect euphrasia eye wash keeps in the body while it lasts.
+alch_herb_euphrasia_ce_oxygen = 10
+
+# Power of the stabilising effect valeriana sleep draught keeps in the body while it lasts.
+alch_herb_valeriana_ce_stable = 10
+
+# Power of the blood restoring effect herbalist's panacea keeps in the body while it lasts.
+alch_herb_panacea_ce_bloodrestore = 10
+
+# Power of the organ mending effect herbalist's panacea keeps in the body while it lasts.
+alch_herb_panacea_ce_organ_regen = 10
+
+# Power of the antibiotic effect herbalist's panacea keeps in the body while it lasts.
+alch_herb_panacea_ce_antibiotic = 10
+
+# Power of the oxygenating effect herbalist's panacea keeps in the body while it lasts.
+alch_herb_panacea_ce_oxygen = 10
+
+# Power of the antibiotic effect purification draught keeps in the body while it lasts.
+alch_herb_purification_ce_antibiotic = 10
+
+# Power of the oxygenating effect purification draught keeps in the body while it lasts.
+alch_herb_purification_ce_oxygen = 10
+
+# Power of the stabilising effect purification draught keeps in the body while it lasts.
+alch_herb_purification_ce_stable = 10
+
+# Power of the effect on the pulse salvia wisdom tonic keeps in the body while it lasts.
+alch_herb_salvia_ce_pulse = 10
+
+# Power of the stimulant effect artemisia luck tonic keeps in the body while it lasts.
+alch_herb_artemisia_ce_stimulant = 10
+
+# Power of the oxygenating effect artemisia luck tonic keeps in the body while it lasts.
+alch_herb_artemisia_ce_oxygen = 10
+
+# Power of the stimulant effect euphorbia strength tonic keeps in the body while it lasts.
+alch_herb_euphorbia_ce_stimulant = 10
+
+# Power of the effect on the pulse euphorbia strength tonic keeps in the body while it lasts.
+alch_herb_euphorbia_ce_pulse = 10
+
+# Power of the energetic effect benedictus vigor keeps in the body while it lasts.
+alch_herb_benedictus_ce_energetic = 10
+
+# Power of the oxygenating effect benedictus vigor keeps in the body while it lasts.
+alch_herb_benedictus_ce_oxygen = 10
+
+# Power of the blood restoring effect benedictus vigor keeps in the body while it lasts.
+alch_herb_benedictus_ce_bloodrestore = 10
+
+# Power of the oxygenating effect scholar's focus keeps in the body while it lasts.
+alch_herb_scholar_ce_oxygen = 10
+
+# Power of the stabilising effect scholar's focus keeps in the body while it lasts.
+alch_herb_scholar_ce_stable = 10
+
+# Power of the oxygenating effect moonwater elixir keeps in the body while it lasts.
+alch_herb_moonwater_ce_oxygen = 10
+
+# Power of the stimulant effect battle stimulant keeps in the body while it lasts.
+alch_herb_battlestim_ce_stimulant = 10
+
+# Power of the oxygenating effect battle stimulant keeps in the body while it lasts.
+alch_herb_battlestim_ce_oxygen = 10
+
+# Power of the effect on the pulse battle stimulant keeps in the body while it lasts.
+alch_herb_battlestim_ce_pulse = 10
+
+# Power of the energetic effect battle stimulant keeps in the body while it lasts.
+alch_herb_battlestim_ce_energetic = 10
+
+# Power of the effect on the pulse matricaria irritant keeps in the body while it lasts (it lowers it: the sign is the code's).
+alch_herb_matricaria_ce_pulse = 10
+
+# Power of the painkilling effect matricaria irritant keeps in the body while it lasts (it lowers it: the sign is the code's).
+alch_herb_matricaria_ce_painkiller = 10
+
+# Power of the blood restoring effect taraxacum-mentha tea keeps in the body while it lasts.
+alch_herb_taraxamint_ce_bloodrestore = 10
+
+# Power of the stabilising effect taraxacum-mentha tea keeps in the body while it lasts.
+alch_herb_taraxamint_ce_stable = 10
+
+# Power of the painkilling effect taraxacum-mentha tea keeps in the body while it lasts.
+alch_herb_taraxamint_ce_painkiller = 10
+
+# Power of the blood restoring effect urtica-salvia tea keeps in the body while it lasts.
+alch_herb_utricasalvia_ce_bloodrestore = 10
+
+# Power of the organ mending effect urtica-salvia tea keeps in the body while it lasts.
+alch_herb_utricasalvia_ce_organ_regen = 10
+
+# Power of the blood restoring effect Westleach tar tea keeps in the body while it lasts.
+alch_herb_badidea_ce_bloodrestore = 10
+
+# Power of the blood restoring effect the 420 tea keeps in the body while it lasts.
+alch_herb_fourtwenty_ce_bloodrestore = 10
+
+# Power of the effect on the pulse the 420 tea keeps in the body while it lasts.
+alch_herb_fourtwenty_ce_pulse = 10
+
+# Power of the energetic effect the 420 tea keeps in the body while it lasts.
+alch_herb_fourtwenty_ce_energetic = 10
+
+# Power of the blood restoring effect manabloom tea keeps in the body while it lasts.
+alch_herb_manabloomtea_ce_bloodrestore = 10
+
+# Power of the blood restoring effect compot keeps in the body while it lasts.
+alch_herb_compot_ce_bloodrestore = 10
+
+# Power of the stabilising effect tiefling blood tea keeps in the body while it lasts.
+alch_herb_tiefblood_ce_stable = 10
+
+# Power of the blood restoring effect tiefling blood tea keeps in the body while it lasts.
+alch_herb_tiefblood_ce_bloodrestore = 10
+
+# Power of the blood restoring effect waddle tea keeps in the body while it lasts.
+alch_herb_waddle_ce_bloodrestore = 10
+
+# Chance in percent a Vibelin tick that symphitum tea mends wounds.
+alch_herb_symphitum_wound_chance = 10
+
+# Wound health symphitum tea mends when it does.
+alch_herb_symphitum_wound = 10
+
+# Health calendula salve under a bandage gives a burn injury of the limb besides the rest, each time it seeps in.
+alch_herb_calendula_absorb_fire_heal = 10
+
+# Valeriana sleep draught deepens a drowsiness that has less than this left.
+alch_herb_valeriana_sleep_power = 10
+
+# Drowsiness valeriana sleep draught adds a Vibelin tick.
+alch_herb_valeriana_drowsy = 10
+
+# Valeriana sleep draught deepens drowsiness up to this.
+alch_herb_valeriana_drowsy_max = 10
+
+# Unconsciousness an overdose of valeriana sleep draught gives a tick.
+alch_herb_valeriana_overdose_sleep = 10
+
+# Pain of the limb a unit of paris poultice under a bandage takes away.
+alch_herb_paris_absorb_pain = 10
+
+# Toxin damage an overdose of paris poultice deals a Vibelin tick.
+alch_herb_paris_overdose_tox = 10
+
+# Chance in percent a Vibelin tick an overdose of paris poultice tells of numbness.
+alch_herb_paris_overdose_message_chance = 10
+
+# Units of each poison and toxin in the blood witch's bane purges a Vibelin tick.
+alch_herb_witchesbane_purge = 10
+
+# Pain of the limb a unit of mentha cooling oil under a bandage takes away.
+alch_herb_menthaoil_absorb_pain = 10
+
+# Kelvin mentha cooling oil cools the body a Vibelin tick.
+alch_herb_menthaoil_cooling = 10
+
+# Mentha cooling oil cools the body no lower than its normal temperature less this, kelvin.
+alch_herb_menthaoil_cooling_floor = 10
+
+# Nutrition benedictus vigor gives a Vibelin tick while one is not full.
+alch_herb_benedictus_nutrition = 10
+
+# Chance in percent a Vibelin tick that benedictus vigor mends bruises.
+alch_herb_benedictus_heal_chance = 10
+
+# Bruises benedictus vigor mends when it does.
+alch_herb_benedictus_heal = 10
+
+# Drowsiness scholar's focus takes away a Vibelin tick.
+alch_herb_scholar_wake = 10
+
+# Chance in percent a Vibelin tick that scholar's focus tells of a sharp mind.
+alch_herb_scholar_message_chance = 10
+
+# Chance in percent a Vibelin tick that the battle stimulant mends bruises.
+alch_herb_battlestim_heal_chance = 10
+
+# Bruises the battle stimulant mends when it does.
+alch_herb_battlestim_heal = 10
+
+# Chance in percent a Vibelin tick that atropa death draught blurs the sight and confuses.
+alch_herb_atropa_blur_chance = 10
+
+# Blurred sight atropa death draught gives at the least.
+alch_herb_atropa_blur = 10
+
+# Confusion atropa death draught gives at the least.
+alch_herb_atropa_confusion = 10
+
+# Toxin damage an overdose of atropa death draught deals a Vibelin tick.
+alch_herb_atropa_overdose_tox = 10
+
+# Chance in percent a Vibelin tick that an overdose of atropa death draught knocks one out.
+alch_herb_atropa_overdose_faint_chance = 10
+
+# Unconsciousness an overdose of atropa death draught gives when it does.
+alch_herb_atropa_overdose_faint = 10
+
+# Chance in percent a Vibelin tick that swamp miasma makes one cough.
+alch_herb_miasma_cough_chance = 10
+
+# Drowsiness the tranquilliser adds a Vibelin tick.
+alch_herb_tranq_drowsy = 10
+
+# The tranquilliser deepens drowsiness up to this.
+alch_herb_tranq_drowsy_max = 10
+
+# Unconsciousness the start of an overdose of the tranquilliser gives.
+alch_herb_tranq_overdose_sleep = 10
+
+# Chance in percent a Vibelin tick that ghoul powder blurs the sight and confuses.
+alch_herb_ghoul_blur_chance = 10
+
+# Blurred sight ghoul powder gives at the least.
+alch_herb_ghoul_blur = 10
+
+# Confusion ghoul powder gives at the least.
+alch_herb_ghoul_confusion = 10
+
+# Wound health urtica-salvia tea mends a Vibelin tick while there are wounds.
+alch_herb_utricasalvia_wounds = 10
+
+# Bruises urtica-salvia tea heals a Vibelin tick while there are wounds.
+alch_herb_utricasalvia_brute = 10
+
+# Burns urtica-salvia tea heals a Vibelin tick while there are wounds.
+alch_herb_utricasalvia_burn = 10
+
+# Over this many units in the blood the Westleach tar tea sickens and poisons.
+alch_herb_badidea_volume = 10
+
+# Nausea the Westleach tar tea adds a Vibelin tick.
+alch_herb_badidea_nausea = 10
+
+# Nausea the Westleach tar tea adds a Vibelin tick to a poison-resilient body.
+alch_herb_badidea_nausea_resist = 10
+
+# Toxin damage the Westleach tar tea deals a Vibelin tick.
+alch_herb_badidea_tox = 10
+
+# Toxin damage the Westleach tar tea deals a Vibelin tick to a poison-resilient body.
+alch_herb_badidea_tox_resist = 10
+
+# Over this many units in the blood the 420 tea makes space drugs in it.
+alch_herb_fourtwenty_volume = 10
+
+# Units of space drugs the 420 tea makes a Vibelin tick.
+alch_herb_fourtwenty_drug = 10
+
+# Nausea manabloom tea adds a Vibelin tick while it sheds its excess.
+alch_herb_manabloomtea_nausea = 10
+
+# Over this many units in the blood a herbal reagent raises its buff (Vibelin's weak potions).
+alch_herb_status_volume = 10
+
+# At this many units in the blood a tea of Vibelin sheds its excess (no overhealing).
+alch_herb_tea_shed_volume = 10
+
+# Units a tea of Vibelin sheds a Vibelin tick while over the limit.
+alch_herb_tea_shed = 10
+
+# How long the buff of a herbal reagent lasts (Vibelin's weak potions, artemisia's luck).
+alch_herb_weak_time = 10
+
+# How much the buff of a herbal reagent raises its stats.
+alch_herb_weak_stat = 10
+
+# How long the debuff of a herbal poison lasts (souffrance, the bad luck of the devil extract).
+alch_herb_debuff_time = 10
+
+# How much the debuff of a herbal poison lowers its stat.
+alch_herb_debuff_stat = 10
+
+# How many things the pot holds for its recipes (Vibelin's pot storage, three by three).
+alch_herb_pot_capacity = 10
+
+# Experience of the recipe's skill per point of intelligence, a craft of the pot.
+alch_herb_xp_per_int = 10
+
+# Weight of the cook's skill in the quality of what the pot makes (Vibelin's cooking quality).
+alch_herb_quality_skill = 10
+
+# Weight of the best quality among the reagents in the pot in the quality of what it makes.
+alch_herb_quality_reagent = 10
+
+# Weight of the recipe's quality modifier in the quality of what the pot makes.
+alch_herb_quality_recipe = 10
+
+# The highest quality of what the pot makes (Vibelin COOK_QUALITY_VERYGOOD).
+alch_herb_quality_max = 10
+
+# Quenching of a unit of a tea of Vibelin (Vibelin hydration_factor 1; check the scale in game).
+alch_herb_hydration_tea = 10
+
+# Quenching of a unit of the Westleach tar tea.
+alch_herb_hydration_none = 10
+
+# Quenching of a unit of the 420 and manabloom teas (Vibelin hydration_factor 2).
+alch_herb_hydration_rich = 10
+
+# Quenching of a unit of compot (Vibelin hydration_factor 6).
+alch_herb_hydration_compot = 10
+
+# Size of the mood of deep calm (valeriana, the tranquilliser), in Vibelin stress points (the sign is the code's).
+alch_herb_mood_calm = 10
+
+# How long the mood of deep calm (valeriana, the tranquilliser) lasts.
+alch_herb_mood_calm_time = 10
+
+# Size of the mood of vigour (benedictus vigor), in Vibelin stress points (the sign is the code's).
+alch_herb_mood_vigor = 10
+
+# How long the mood of vigour (benedictus vigor) lasts.
+alch_herb_mood_vigor_time = 10
+
+# Size of the mood of wellness (herbalist's panacea), in Vibelin stress points (the sign is the code's).
+alch_herb_mood_wellness = 10
+
+# How long the mood of wellness (herbalist's panacea) lasts.
+alch_herb_mood_wellness_time = 10
+
+# Size of the mood of focus (scholar's focus), in Vibelin stress points (the sign is the code's).
+alch_herb_mood_focus = 10
+
+# How long the mood of focus (scholar's focus) lasts.
+alch_herb_mood_focus_time = 10
+
+# Size of the mood of a pleasant scent (rosa perfume oil), in Vibelin stress points (the sign is the code's).
+alch_herb_mood_scent = 10
+
+# How long the mood of a pleasant scent (rosa perfume oil) lasts.
+alch_herb_mood_scent_time = 10
+
+# Size of the mood of a mystical boost (moonwater elixir), in Vibelin stress points (the sign is the code's).
+alch_herb_mood_mystical = 10
+
+# How long the mood of a mystical boost (moonwater elixir) lasts.
+alch_herb_mood_mystical_time = 10
+
+# Size of the mood of souffrance, a bad mood, in Vibelin stress points (the sign is the code's).
+alch_herb_mood_suffering = 10
+
+# How long the mood of souffrance, a bad mood lasts.
+alch_herb_mood_suffering_time = 10
+
+# Size of the mood of readiness for battle (battle stimulant), in Vibelin stress points (the sign is the code's).
+alch_herb_mood_battle = 10
+
+# How long the mood of readiness for battle (battle stimulant) lasts.
+alch_herb_mood_battle_time = 10
+
+# Size of the mood of lost chances (the devil extract), a bad mood, in Vibelin stress points (the sign is the code's).
+alch_herb_mood_gambling = 10
+
+# How long the mood of lost chances (the devil extract), a bad mood lasts.
+alch_herb_mood_gambling_time = 10
+
+# Units of the reagents of the class herb_medicine (herbal medicines of Vibelin as they come) the body metabolises each Vibelin tick of two seconds.
+alch_rg_rate_herb_medicine = 10
+
+# Units of the reagents of the class herb_buff (herbal buffs of Vibelin as they come) the body metabolises each Vibelin tick of two seconds.
+alch_rg_rate_herb_buff = 10
+
+# Units of the reagents of the class herb_poison (herbal poisons of Vibelin as they come) the body metabolises each Vibelin tick of two seconds.
+alch_rg_rate_herb_poison = 10
+
+# Units of the reagents of the class herb_half (valeriana, witch's bane, battle stimulant, souffrance, devil extract, waddle tea) the body metabolises each Vibelin tick of two seconds.
+alch_rg_rate_herb_half = 10
+
+# Units of the reagents of the class herb_trickle (paris poultice, manabloom tea, compot) the body metabolises each Vibelin tick of two seconds.
+alch_rg_rate_herb_trickle = 10
+
+# Units of the reagents of the class herb_brisk (herbalist's panacea, swamp miasma, tiefling blood tea) the body metabolises each Vibelin tick of two seconds.
+alch_rg_rate_herb_brisk = 10
+
+# Units of the reagents of the class herb_quick (purification draught, the joint-loosening tear) the body metabolises each Vibelin tick of two seconds.
+alch_rg_rate_herb_quick = 10
+
+# Units of the reagents of the class herb_fast (the tranquilliser) the body metabolises each Vibelin tick of two seconds.
+alch_rg_rate_herb_fast = 10
+
+# Units of the reagents of the class herb_dull (atropa death draught, ghoul powder, erratique, rosa oil) the body metabolises each Vibelin tick of two seconds.
+alch_rg_rate_herb_dull = 10
+
+# Units of the reagents of the class herb_trace (kingsbane) the body metabolises each Vibelin tick of two seconds.
+alch_rg_rate_herb_trace = 10
+
+# Units of the reagents of the class herb_tea (teas of Vibelin, mentha cooling oil, moonwater elixir) the body metabolises each Vibelin tick of two seconds.
+alch_rg_rate_herb_tea = 10
+
+# Units of the reagents of the class herb_mild (benedictus vigor, scholar's focus, alchemist's insight) the body metabolises each Vibelin tick of two seconds.
+alch_rg_rate_herb_mild = 10
+
+# Units of the reagents of the class herb_full (urtica-salvia and 420 teas) the body metabolises each Vibelin tick of two seconds.
+alch_rg_rate_herb_full = 10
+
+# Units of the reagents of the class herb_double (the Westleach tar tea) the body metabolises each Vibelin tick of two seconds.
+alch_rg_rate_herb_double = 10
+
+# Units in the blood from which the reagents of the class herb_medicine (herbal medicines of Vibelin) are an overdose.
+alch_rg_overdose_herb_medicine = 10
+
+# Units in the blood from which the reagents of the class herb_buff (herbal buffs of Vibelin and the tranquilliser) are an overdose.
+alch_rg_overdose_herb_buff = 10
+
+# Units in the blood from which the reagents of the class herb_poison (herbal poisons of Vibelin) are an overdose.
+alch_rg_overdose_herb_poison = 10
+
+# Units in the blood from which the reagents of the class herb_low (atropa death draught and ghoul powder) are an overdose.
+alch_rg_overdose_herb_low = 10
+
+# Units in the blood from which the reagents of the class herb_strong (herbalist's panacea, moonwater elixir, alchemist's insight) are an overdose.
+alch_rg_overdose_herb_strong = 10
+
+# Units in the blood from which the reagents of the class herb_high (valeriana sleep draught and scholar's focus) are an overdose.
+alch_rg_overdose_herb_high = 10
+
+# Units in the blood from which the reagents of the class herb_higher (witch's bane and the battle stimulant) are an overdose.
+alch_rg_overdose_herb_higher = 10
+
+# Units in the blood from which the reagents of the class herb_highest (benedictus vigor) are an overdose.
+alch_rg_overdose_herb_highest = 10
+
+# Health calendula salve under a bandage gives each injury of the limb it can heal, each time it seeps in.
+alch_rg_calendula_absorb_injury_heal = 10
+
+# Germs calendula salve under a bandage takes from each injury of the limb, each time it seeps in.
+alch_rg_calendula_absorb_injury_germs = 10
+
+# Germs calendula salve under a bandage takes from the limb, each time it seeps in.
+alch_rg_calendula_absorb_limb_germs = 10
+
+# Bruises of the limb paris poultice under a bandage heals, each time it seeps in.
+alch_rg_paris_absorb_brute = 10
+
+# Burns of the limb paris poultice under a bandage heals, each time it seeps in.
+alch_rg_paris_absorb_burn = 10
+
+# --- From the code of modular_redtard (code_numbers.py, list va2b)
+
+# Painkiller a drink gives while it is in the blood, per point of its strength (boozepwr), on medieval maps.
+alch_drink_painkiller = 10
+
+# Germs a drink under a bandage takes from each injury of the limb a Life tick, per point of its strength.
+alch_drink_injury_germs = 10
+
+# Germs a drink under a bandage takes from the limb itself a Life tick, per point of its strength.
+alch_drink_limb_germs = 10
+
+# Deciseconds a wine stands in a bottle or a vessel before it ages a step (plain to aged, aged to delectable).
+alch_drink_age_time = 10
+
+# Brute and burns aged lux wine mends a tick of two seconds, over what plain lux wine mends.
+alch_drink_lux_aged_heal = 10
+
+# Heart damage aged lux wine does a tick of two seconds.
+alch_drink_lux_aged_heart = 10
+
+# Brute and burns delectable lux wine mends a tick of two seconds, over what plain lux wine mends.
+alch_drink_lux_delectable_heal = 10
+
+# Heart damage delectable lux wine does a tick of two seconds.
+alch_drink_lux_delectable_heart = 10
+
+# Wound health delectable lux wine mends a tick of two seconds.
+alch_drink_lux_delectable_wounds = 10
+
+# Share of the fatigue of an effort each point of the energetic effect takes away.
+alch_drink_ce_energetic_share = 10
+
+# Least share of the fatigue of an effort left however energetic one is.
+alch_drink_ce_energetic_least = 10
+
+# How much quicker the hands are per point of the stimulant effect (share of TG's action time).
+alch_drink_ce_stimulant_speed = 10
+
+# Tiles one bounces back off what one walks into, per point of the bouncy effect.
+alch_drink_ce_bounce_range = 10
+
+# Power of the bouncy effect above which the one walked into is thrown back too.
+alch_drink_ce_bounce_push = 10
+
+# How fast one bounces (TG throw speed).
+alch_drink_ce_bounce_speed = 10
+
+# Weight of the brewer's skill (its rank over the legendary one) in the quality of a keg's brew.
+keg_quality_skill = 10
+
+# Weight of the best quality of what went into a keg's brew (crops, items, the brew it is brewed on).
+keg_quality_material = 10
+
+# Weight of the freshness of the crops in the quality of a keg's brew.
+keg_quality_fresh = 10
+
+# Weight of the recipe's own modifier in the quality of a keg's brew.
+keg_quality_recipe = 10
+
+# Deciseconds left before rot at which a crop counts as wholly fresh for a keg's brew.
+keg_quality_fresh_time = 10
+
+# Best quality a keg's brew can have (masterly).
+keg_quality_max = 10
+
+# --- From the code of modular_redtard (code_numbers.py, list va2g)
+
+# Deciseconds an elixir of a skill lasts from the moment it is raised.
+alch_elixir_time = 10
+
+# Points of a skill an elixir raises: the skill it is made for.
+alch_elixir_skill_major = 10
+
+# Points of a skill an elixir raises: the main skills of a trade.
+alch_elixir_skill_main = 10
+
+# Points of a skill an elixir raises: the skills that go beside the main ones.
+alch_elixir_skill_minor = 10
+
+# Units of a potion of a trait the body metabolises each tick of two seconds: the draughts that give a trait.
+alch_trait_rate = 10
+
+# Units of a potion of a trait the body metabolises each tick of two seconds: the toxins that give a trait.
+alch_trait_rate_negative = 10
+
+# Points of integrity the elixir of restoring gives an object for each unit poured over it, once a step.
+alch_trait_repair_step = 10
+
+# Deciseconds between two steps of the elixir of restoring.
+alch_trait_repair_delay = 10
+
+# Brute the restoration potion mends a tick of two seconds.
+alch_rg_restoration_brute = 10
+
+# Burns the restoration potion mends a tick of two seconds.
+alch_rg_restoration_burn = 10
+
+# Oxygen damage the restoration potion mends a tick of two seconds.
+alch_rg_restoration_oxy = 10
+
+# Wound points the restoration potion mends a tick of two seconds.
+alch_rg_restoration_wounds = 10
+
+# Fatigue the restoration potion takes off a tick of two seconds.
+alch_rg_restoration_stamina = 10
+
+# --- From the code of modular_redtard (code_numbers.py, list va2s)
+
+# The least share of an action's time a stimulant leaves, however strong (0 to 1).
+alch_drink_ce_stimulant_least = 10

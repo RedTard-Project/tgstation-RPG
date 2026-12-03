@@ -23,6 +23,16 @@
 #define ROGUE_KEG_ROOM_HEAT rogue_value("keg_room_heat")
 #define ROGUE_KEG_HEAT_DECAY rogue_value("keg_heat_decay")
 #define ROGUE_KEG_DISTILLER_SPEED rogue_value("keg_distiller_speed")
+/// The brew's quality: the weight of the brewer's skill, of the best of what went in, of its freshness and of the recipe, the
+/// time left before rot at which a crop counts as wholly fresh, and the best quality.
+#define ROGUE_KEG_QUALITY_SKILL rogue_value("keg_quality_skill")
+#define ROGUE_KEG_QUALITY_MATERIAL rogue_value("keg_quality_material")
+#define ROGUE_KEG_QUALITY_FRESH rogue_value("keg_quality_fresh")
+#define ROGUE_KEG_QUALITY_RECIPE rogue_value("keg_quality_recipe")
+#define ROGUE_KEG_QUALITY_FRESH_TIME rogue_value("keg_quality_fresh_time")
+#define ROGUE_KEG_QUALITY_MAX rogue_value("keg_quality_max")
+/// A plain brew (data "quality" of its reagent: below it poor, up to four masterly).
+#define ROGUE_KEG_QUALITY_PLAIN 1
 /// The skill that brews (Ratwood's cooking), and Ratwood's units in an ounce for the keg's examine.
 #define ROGUE_KEG_SKILL /datum/attribute/skill/craft/cooking
 #define ROGUE_KEG_UNITS_PER_OUNCE 3
@@ -57,6 +67,8 @@
 	var/bottle_name = "generic brew"
 	var/bottle_desc
 	var/obj/item/reagent_containers/glass/bottle/brewing_bottle/output_bottle_type = /obj/item/reagent_containers/glass/bottle/brewing_bottle
+	/// How much the recipe adds to the quality of its brew.
+	var/quality_modifier = 1
 
 /// The keg: holds water and brews, brews, ages, bottles and pours (Ratwood /obj/structure/fermentation_keg).
 /obj/structure/fermentation_keg
@@ -75,6 +87,10 @@
 	/// The recipe set (Ratwood selected_recipe), the crops and items put in toward it by type, the name of what it brewed.
 	var/datum/brewing_recipe/selected_recipe
 	var/list/recipe_crop_stocks
+	/// What went in toward the recipe, by type: list("amount", "quality", "freshness") on medieval maps.
+	var/list/rogue_stock_quality
+	/// The quality of the brew begun or finished (medieval maps), null when none.
+	var/rogue_brew_quality
 	var/made_item
 	var/brewing = FALSE
 	var/ready_to_bottle = FALSE
@@ -114,6 +130,7 @@
 	QDEL_NULL(soundloop)
 	QDEL_NULL(selected_recipe)
 	recipe_crop_stocks = null
+	rogue_stock_quality = null
 	return ..()
 
 /obj/structure/fermentation_keg/update_overlays()
@@ -140,6 +157,9 @@
 		. += "Internal Temperature of around [round(heat - T0C)]C."
 	if(ready_to_bottle)
 		. += span_boldnotice("[made_item]")
+		var/grade = rogue_brew_quality_word(rogue_brew_quality)
+		if(grade)
+			. += "It looks to be a [grade] brew."
 		if(age_start_time)
 			. += "Aged for [round((world.time - age_start_time) / (1 SECONDS))] Seconds."
 		if(beer_left)
@@ -190,7 +210,7 @@
 		to_chat(user, span_notice("[made_item] is ready: bottle it, tap it, or pick a recipe to brew it on."))
 		return TRUE
 	if(try_n_brew(user))
-		start_brew()
+		start_brew(user)
 		to_chat(user, span_info("[src] begins brewing [selected_recipe.name]."))
 	return TRUE
 
@@ -263,6 +283,7 @@
 		if(recipe_crop_stocks[thing.type] >= needed)
 			continue
 		recipe_crop_stocks[thing.type] += 1
+		rogue_record_stock(thing)
 		qdel(thing)
 		added++
 	if(!added)
@@ -291,7 +312,10 @@
 
 /// The brew begins: it spends what the recipe takes and all the keg holds, and bubbles for the recipe's time (a distiller, for
 /// what needs heat, as long as its heat holds).
-/obj/structure/fermentation_keg/proc/start_brew()
+/obj/structure/fermentation_keg/proc/start_brew(mob/living/user)
+	if(rogue_survival_enabled())
+		rogue_brew_quality = rogue_reckon_quality(user)
+	rogue_stock_quality = null
 	brewing = TRUE
 	for(var/list/needed as anything in list(selected_recipe.needed_crops, selected_recipe.needed_items))
 		for(var/needed_type in needed)
@@ -383,6 +407,8 @@
 	start_time = 0
 	sellprice = rogue_base_price(type)
 	recipe_crop_stocks.Cut()
+	rogue_stock_quality = null
+	rogue_brew_quality = null
 	if(force)
 		QDEL_NULL(selected_recipe)
 	rogue_set_look(selected_recipe ? open_icon_state : rogue_rest_icon_state)
@@ -399,10 +425,11 @@
 	while(units_left > 0)
 		var/obj/item/reagent_containers/glass/bottle/brewing_bottle/bottle_made = new recipe.output_bottle_type(spot)
 		bottle_made.icon_state = glass_colour || initial(bottle_made.icon_state)
-		bottle_made.name = "brewer's bottle of [recipe.bottle_name]"
+		var/grade = rogue_brew_quality_word(rogue_brew_quality)
+		bottle_made.name = grade ? "[grade] brewer's bottle of [recipe.bottle_name]" : "brewer's bottle of [recipe.bottle_name]"
 		bottle_made.desc = recipe.bottle_desc || "A bottle of locally-brewed [recipe.bottle_name]."
 		bottle_made.sellprice = round(recipe.sell_value / recipe.brewed_amount)
-		bottle_made.reagents.add_reagent(brewed, min(recipe.per_brew_amount, units_left))
+		bottle_made.reagents.add_reagent(brewed, min(recipe.per_brew_amount, units_left), rogue_brew_data())
 		bottle_made.update_appearance()
 		units_left -= recipe.per_brew_amount
 	clear_keg(TRUE)
@@ -428,7 +455,7 @@
 		to_chat(user, span_warning("[vessel] is full."))
 		return
 	beer_left -= taken
-	vessel.reagents.add_reagent(rogue_brewed_reagent(), taken)
+	vessel.reagents.add_reagent(rogue_brewed_reagent(), taken, rogue_brew_data())
 	if(beer_left <= 0)
 		clear_keg(TRUE)
 
@@ -504,6 +531,85 @@
 /obj/structure/fermentation_keg/proc/rogue_drag_pour(obj/structure/fermentation_keg/keg, mob/living/user)
 	user.visible_message(span_notice("[user] starts to pour [keg] into [src]."), span_notice("I start to pour [keg] into [src]."))
 	return do_after(user, ROGUE_KEG_DRAG_POUR_TIME, target = keg) && !QDELETED(src) && !QDELETED(keg) && Adjacent(keg)
+
+// The quality of a brew (medieval maps): the brewer's skill, the best of what went in (crops and items, or the brew it is
+// brewed on), how fresh the crops were and the recipe. It goes into the reagent's data as "quality" (alchemy/alcohol.dm reads
+// it as TG's quality of a drink) and names its bottles.
+
+/// Notes the quality and the freshness of a thing put in toward the recipe, as a mean over all of its type.
+/obj/structure/fermentation_keg/proc/rogue_record_stock(obj/item/thing)
+	if(!rogue_survival_enabled())
+		return
+	LAZYINITLIST(rogue_stock_quality)
+	var/list/stocked = rogue_stock_quality[thing.type]
+	if(!stocked)
+		stocked = list("amount" = 0, "quality" = 0, "freshness" = 0)
+		rogue_stock_quality[thing.type] = stocked
+	var/amount = stocked["amount"]
+	var/thing_quality = thing.rogue_brew_input_quality()
+	if(istype(thing, /obj/item/reagent_containers/food))
+		thing_quality = max(thing_quality, ROGUE_KEG_QUALITY_PLAIN)
+	stocked["quality"] = (stocked["quality"] * amount + thing_quality) / (amount + 1)
+	stocked["freshness"] = (stocked["freshness"] * amount + thing.rogue_freshness_left()) / (amount + 1)
+	stocked["amount"] = amount + 1
+
+/// The quality the brew begun now will have: no better than one over the brewer's skill, nor than the best.
+/obj/structure/fermentation_keg/proc/rogue_reckon_quality(mob/living/user)
+	var/material = 0
+	var/freshness = 0
+	var/kinds = 0
+	for(var/stocked_type in rogue_stock_quality)
+		var/list/stocked = rogue_stock_quality[stocked_type]
+		kinds++
+		freshness += stocked["freshness"]
+		material = max(material, stocked["quality"])
+	if(kinds)
+		freshness /= kinds
+	var/input_quality = isnum(rogue_brew_quality) ? rogue_brew_quality : 0
+	for(var/datum/reagent/present as anything in reagents.reagent_list)
+		if(present.volume > 0 && islist(present.data) && isnum(present.data["quality"]))
+			input_quality = max(input_quality, present.data["quality"])
+	material = max(material, input_quality)
+	var/skill = isliving(user) ? user.rogue_skill_rank(ROGUE_KEG_SKILL) : 0
+	var/fresh_share = min(1, freshness / max(ROGUE_KEG_QUALITY_FRESH_TIME, 1))
+	var/result = ROGUE_KEG_QUALITY_PLAIN + skill / ROGUE_RANK_LEGENDARY * ROGUE_KEG_QUALITY_SKILL
+	result += material * ROGUE_KEG_QUALITY_MATERIAL + fresh_share * ROGUE_KEG_QUALITY_FRESH
+	result += selected_recipe.quality_modifier * ROGUE_KEG_QUALITY_RECIPE
+	return min(result, ROGUE_KEG_QUALITY_PLAIN + skill, ROGUE_KEG_QUALITY_MAX)
+
+/// The data the brew is poured with: its quality, if it has one.
+/obj/structure/fermentation_keg/proc/rogue_brew_data()
+	if(isnum(rogue_brew_quality))
+		return list("quality" = rogue_brew_quality)
+
+/// The word for a brew of this quality; none for a plain one.
+/proc/rogue_brew_quality_word(quality)
+	if(!isnum(quality))
+		return
+	if(quality < ROGUE_KEG_QUALITY_PLAIN - 1)
+		return "spoiled"
+	if(quality < ROGUE_KEG_QUALITY_PLAIN)
+		return "cheap"
+	if(quality < ROGUE_KEG_QUALITY_PLAIN + 1)
+		return
+	if(quality < ROGUE_KEG_QUALITY_PLAIN + 2)
+		return "fine"
+	if(quality < ROGUE_KEG_QUALITY_PLAIN + 3)
+		return "quality"
+	return "masterful"
+
+/// The thing's quality as a brew's (plain for one without a stamp; the crafting grades about the standard one).
+/obj/item/proc/rogue_brew_input_quality()
+	if(isnull(rogue_quality))
+		return ROGUE_KEG_QUALITY_PLAIN
+	return clamp(rogue_quality - ROGUE_QUALITY_STANDARD + ROGUE_KEG_QUALITY_PLAIN, ROGUE_KEG_QUALITY_PLAIN - 2, ROGUE_KEG_QUALITY_PLAIN + 3)
+
+/// Deciseconds the thing still keeps before it rots at full speed (survival/rot.dm); 0 for one that does not rot.
+/obj/item/proc/rogue_freshness_left()
+	var/datum/component/rogue_rot/rot = GetComponent(/datum/component/rogue_rot)
+	if(!rot)
+		return 0
+	return max(rot.life - (rot.spent + (world.time - rot.rated_at) * rot.rate), 0)
 
 // The kegs of the map and of crafting (Ratwood big_liquid_containers.dm, roguecrafting/structure.dm, modular_deserttown).
 
@@ -1140,6 +1246,18 @@
 	brew_time = 5 MINUTES
 	sell_value = 120
 
+/datum/brewing_recipe/tiefling_wine
+	name = "Wine, Tiefling Blood"
+	category = "Fruit"
+	bottle_name = "tiefling blood wine"
+	bottle_desc = "A bottle of locally-brewed tiefling blood wine. Bitter, and it ages in the bottle."
+	reagent_to_brew = /datum/reagent/consumable/ethanol/tiefling
+	needed_reagents = list(/datum/reagent/water = 100, /datum/reagent/blood/tiefling = 60)
+	needed_items = list(/obj/item/reagent_containers/food/snacks/sugar = 1)
+	brewed_amount = 4
+	brew_time = 3.33 MINUTES
+	sell_value = 90
+
 #undef ROGUE_KEG_BREW_RANK
 #undef ROGUE_KEG_EMPTY_TIME
 #undef ROGUE_KEG_TAP_TIME
@@ -1155,3 +1273,10 @@
 #undef ROGUE_KEG_DISTILLER_SPEED
 #undef ROGUE_KEG_SKILL
 #undef ROGUE_KEG_UNITS_PER_OUNCE
+#undef ROGUE_KEG_QUALITY_SKILL
+#undef ROGUE_KEG_QUALITY_MATERIAL
+#undef ROGUE_KEG_QUALITY_FRESH
+#undef ROGUE_KEG_QUALITY_RECIPE
+#undef ROGUE_KEG_QUALITY_FRESH_TIME
+#undef ROGUE_KEG_QUALITY_MAX
+#undef ROGUE_KEG_QUALITY_PLAIN

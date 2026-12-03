@@ -551,3 +551,11 @@ well_poisoned_toxin = 10
 
 # Deciseconds one draw from the dubious well takes.
 well_poisoned_time = 10
+
+# --- From the code of modular_redtard (code_numbers.py, list va2s)
+
+# Energy a sleeper with the Better Sleep trait (a patron's gift, the restful draught) gains besides, per energy tick (two seconds) asleep.
+sleep_better_energy = 10
+
+# How much more a bad mood weighs on one with the Bad Mood trait (a curse, the stress toxin): times the negative mood.
+mood_bad_mood_negative = 10

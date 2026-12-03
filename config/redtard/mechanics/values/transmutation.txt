@@ -1,0 +1,28 @@
+# Transmutation (alchemy/transmutation/): the alchemical lab's catalysts, catalyzation and transmutation. What each recipe makes is the data of its type; these numbers are what they share.
+# Mechanics numbers: name = value, described by the # lines right above it; times are in deciseconds. The build compiles this file in, so its numbers are the defaults; a file of the same name in config/redtard_private/mechanics/values/ is read instead when present.
+
+# --- From the code of modular_redtard (code_numbers.py, list va2v)
+
+# Catalysts the alchemical lab stores.
+trans_catalyst_slots = 10
+
+# Least alchemy rank to make a catalyst at the lab (ranks: 1 novice ... 6 legendary).
+trans_catalyst_rank = 10
+
+# Deciseconds one transmutation takes, standing still.
+trans_craft_time = 10
+
+# Alchemy experience a transmutation gives per point of the transmuter's intelligence.
+trans_xp_per_int = 10
+
+# Alchemy experience a transmutation gives per rank the recipe needs.
+trans_xp_per_rank = 10
+
+# Most transmutations one "until it fails" order makes in a row.
+trans_auto_limit = 10
+
+# Gold ore slag a chrysopoeia makes; 0 turns the recipe off.
+trans_chrysopoeia_output = 10
+
+# Silver ore an argyropoeia makes; 0 turns the recipe off.
+trans_argyropoeia_output = 10

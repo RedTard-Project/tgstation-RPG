@@ -35,6 +35,8 @@
 	var/static/bleed_limit
 	var/static/ground_quality
 	var/static/rest_cold
+	/// Energy a sleeper with TRAIT_BETTER_SLEEP gains besides, per energy tick.
+	var/static/better_sleep_energy
 	/// The revision of the mechanics numbers (rogue_mechanics_revision()) the ones above were read at.
 	var/static/numbers_revision = -1
 
@@ -46,6 +48,7 @@
 	bleed_limit = ROGUE_SLEEP_BLEED_LIMIT
 	ground_quality = ROGUE_ENERGY_GROUND_FACTOR
 	rest_cold = ROGUE_FIRE_REST_COLD
+	better_sleep_energy = rogue_value("sleep_better_energy")
 	numbers_revision = rogue_mechanics_revision()
 
 /datum/component/rogue_sleeper/Initialize()
@@ -71,6 +74,8 @@
 		falling = 0
 		told_blocked = FALSE
 		sleep_heal(source, seconds_per_tick)
+		if(HAS_TRAIT(source, TRAIT_BETTER_SLEEP))
+			source.rogue_energy_add(better_sleep_energy * seconds_per_tick / ROGUE_ENERGY_TICK_SECONDS)
 		if(source.rogue_eyes_closed)
 			source.Sleeping(sleeping_keep)
 		return

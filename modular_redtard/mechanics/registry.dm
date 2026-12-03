@@ -100,6 +100,7 @@ GLOBAL_DATUM(rogue_mechanics, /datum/rogue_mechanics)
 		"surgery.txt" = 'config/redtard/mechanics/values/surgery.txt',
 		"survival.txt" = 'config/redtard/mechanics/values/survival.txt',
 		"trade.txt" = 'config/redtard/mechanics/values/trade.txt',
+		"transmutation.txt" = 'config/redtard/mechanics/values/transmutation.txt',
 		"treasury.txt" = 'config/redtard/mechanics/values/treasury.txt',
 		"triumphs.txt" = 'config/redtard/mechanics/values/triumphs.txt',
 	)

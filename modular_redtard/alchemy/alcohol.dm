@@ -15,19 +15,28 @@
 /// How fast TG spends its own ethanol: TG's drunkenness grows with the share of a drink spent, as at this pace.
 #define ROGUE_TG_ETHANOL_RATE (/datum/reagent/consumable/ethanol::metabolization_rate)
 /// Drunkenness from which a Ratwood brew leaves one Drunk, and how long that lingers once sober (Ratwood handle_alcohol()).
-#define ROGUE_DRUNK_BUFF_THRESHOLD rogue_value("drunk_buff_threshold")
-#define ROGUE_DRUNK_BUFF_TIME rogue_value("drunk_buff_time")
+#define ROGUE_DRUNK_BUFF_THRESHOLD (rogue_drink_numbers().drunk_buff_threshold)
+#define ROGUE_DRUNK_BUFF_TIME (rogue_drink_numbers().drunk_buff_time)
 /// The nap of the very drunk on medieval maps, in place of TG's blackout (Ratwood: drunkenness over 91).
 #define ROGUE_DRUNK_NAP_CHANCE rogue_value("drunk_nap_chance")
 #define ROGUE_DRUNK_NAP_TIME rogue_value("drunk_nap_time")
+/// A plain brew of the keg (data "quality" of survival/brewing.dm: below it poor, up to four masterly).
+#define ROGUE_BREW_QUALITY_PLAIN 1
 
 /datum/reagent/consumable/ethanol
 	/// A Ratwood brew: spent at Ratwood's pace, it makes one as drunk as Ratwood does and leaves one Drunk.
 	var/rogue_brew = FALSE
+	/// The wine it turns into while it stands in a bottle or a vessel (medieval maps), and the timer of that.
+	var/datum/reagent/age_path
+	var/rogue_age_timer
 
 /// Ratwood has no addiction to drink (only its alcoholic flaw, not ported): a Ratwood brew takes none of TG's.
 /datum/reagent/consumable/ethanol/New(list/data)
-	. = ..()
+	// The keg's "quality" is the module's (rogue_take_brew_quality()), not TG's "Natural" quality.
+	if(islist(data) && !isnull(data["quality"]) && rogue_medieval_map())
+		data = data.Copy()
+		data -= "quality"
+	. = ..(data)
 	if(rogue_brew)
 		addiction_types = null
 
@@ -934,9 +943,246 @@
 	alert_desc = "The warmth is spreading through my body..."
 	alert_state = "debuff"
 
+// ---------------------------------------------------------------------------------------------------------------------------
+// Drink and the body (medieval maps): it eases pain while in the blood, cleans the wounds under a bandage soaked in it, wine
+// ages a step at a time while it stands in a bottle or a vessel, and a keg's brew carries the quality it was brewed with
+// (data "quality", survival/brewing.dm) as TG's quality of a drink.
+
+/// The numbers of drink (drunk_*, alch_drink_*), read once and again only when the mechanics revision moves.
+/proc/rogue_drink_numbers()
+	RETURN_TYPE(/datum/rogue_drink_numbers)
+	var/static/datum/rogue_drink_numbers/numbers
+	if(!numbers)
+		numbers = new
+	if(numbers.revision != rogue_mechanics_revision())
+		numbers.read()
+	return numbers
+
+/datum/rogue_drink_numbers
+	var/revision = -1
+	var/drunk_buff_threshold
+	var/drunk_buff_time
+	/// Painkiller per point of boozepwr while the drink is in the blood.
+	var/painkiller
+	/// Under a bandage, per point of boozepwr: germs taken from each injury of the limb, and from the limb.
+	var/injury_germs
+	var/limb_germs
+	/// How long a wine stands before it ages a step.
+	var/age_time
+	/// Lux wines a tick: brute and burns mended and heart damage, aged and delectable; wounds mended by the delectable.
+	var/lux_aged_heal
+	var/lux_aged_heart
+	var/lux_delectable_heal
+	var/lux_delectable_heart
+	var/lux_delectable_wounds
+	/// The least units in the body for a lux wine to mend (the potions' own).
+	var/min_volume
+
+/datum/rogue_drink_numbers/proc/read()
+	revision = rogue_mechanics_revision()
+	drunk_buff_threshold = rogue_value("drunk_buff_threshold")
+	drunk_buff_time = rogue_value("drunk_buff_time")
+	painkiller = rogue_value("alch_drink_painkiller")
+	injury_germs = rogue_value("alch_drink_injury_germs")
+	limb_germs = rogue_value("alch_drink_limb_germs")
+	age_time = rogue_value("alch_drink_age_time")
+	lux_aged_heal = rogue_value("alch_drink_lux_aged_heal")
+	lux_aged_heart = rogue_value("alch_drink_lux_aged_heart")
+	lux_delectable_heal = rogue_value("alch_drink_lux_delectable_heal")
+	lux_delectable_heart = rogue_value("alch_drink_lux_delectable_heart")
+	lux_delectable_wounds = rogue_value("alch_drink_lux_delectable_wounds")
+	min_volume = rogue_value("potion_min_volume")
+
+/datum/reagent/consumable/ethanol/on_mob_metabolize(mob/living/affected_mob)
+	. = ..()
+	if(boozepwr > 0 && rogue_medieval_map())
+		affected_mob.rogue_add_chem_effect(ROGUE_CE_PAINKILLER, boozepwr * rogue_drink_numbers().painkiller, "[type]")
+
+/datum/reagent/consumable/ethanol/on_mob_end_metabolize(mob/living/affected_mob, metabolization_ratio)
+	. = ..()
+	affected_mob.rogue_remove_chem_effect(ROGUE_CE_PAINKILLER, "[type]")
+
+/// Under a bandage the drink cleans the limb and its wounds, the stronger the more, then goes into the body.
+/datum/reagent/consumable/ethanol/rogue_bodypart_absorb(mob/living/carbon/affected_mob, obj/item/bodypart/limb, amount)
+	if(boozepwr <= 0 || !rogue_medieval_map())
+		return ..()
+	var/datum/rogue_drink_numbers/numbers = rogue_drink_numbers()
+	limb.rogue_flag_injuries(ROGUE_INJURY_ANY, ROGUE_INJ_DISINFECTED)
+	for(var/datum/rogue_injury/injury as anything in limb.rogue_injuries)
+		injury.adjust_germ_level(-boozepwr * numbers.injury_germs)
+	limb.rogue_adjust_germs(-boozepwr * numbers.limb_germs)
+	return ..()
+
+/datum/reagent/consumable/ethanol/on_new(data)
+	. = ..()
+	if(islist(src.data) && isnum(src.data["quality"]))
+		rogue_take_brew_quality()
+	if(age_path)
+		rogue_start_aging(rogue_drink_numbers().age_time)
+
+/// Poured onto more of itself: the quality is the mean of both by volume, and the wine is as far aged as the mean of both
+/// (what comes in has not begun to age).
+/datum/reagent/consumable/ethanol/on_merge(list/mix_data, amount)
+	. = ..()
+	var/total = volume + amount
+	if(total <= 0)
+		return
+	if(islist(mix_data) && isnum(mix_data["quality"]) && (isnull(data) || islist(data)))
+		var/own_quality = (islist(data) && isnum(data["quality"])) ? data["quality"] : ROGUE_BREW_QUALITY_PLAIN
+		LAZYSET(data, "quality", (own_quality * volume + mix_data["quality"] * amount) / total)
+		rogue_take_brew_quality()
+	if(rogue_age_timer)
+		var/age_time = rogue_drink_numbers().age_time
+		var/aged = max(age_time - timeleft(rogue_age_timer), 0)
+		rogue_start_aging(age_time - aged * volume / total)
+
+/// The brew's quality of the keg (below plain is poor, up to masterly) as TG's quality of a drink: a poor brew is revolting, a
+/// plain one keeps the drink's own, a better one is at least as good as its grade.
+/datum/reagent/consumable/ethanol/proc/rogue_take_brew_quality()
+	var/brew_quality = data["quality"]
+	if(brew_quality < ROGUE_BREW_QUALITY_PLAIN)
+		quality = DRINK_REVOLTING
+	else if(brew_quality >= DRINK_NICE)
+		quality = max(quality, min(round(brew_quality), DRINK_VERYGOOD))
+
+/// A wine in a bottle or a vessel (not in a body) ages into its age_path once it has stood for the time given.
+/datum/reagent/consumable/ethanol/proc/rogue_start_aging(time)
+	if(!age_path || !isobj(holder?.my_atom) || isorgan(holder.my_atom) || !rogue_medieval_map())
+		return
+	rogue_age_timer = addtimer(CALLBACK(src, PROC_REF(rogue_age)), max(time, 1), TIMER_STOPPABLE | TIMER_UNIQUE | TIMER_OVERRIDE | TIMER_DELETE_ME)
+
+/// The wine becomes its next step, with its quality.
+/datum/reagent/consumable/ethanol/proc/rogue_age()
+	rogue_age_timer = null
+	var/datum/reagents/old_holder = holder
+	var/datum/reagent/next_step = age_path
+	if(!old_holder || !next_step)
+		return
+	var/old_volume = volume
+	var/list/old_data = islist(data) ? data.Copy() : null
+	var/old_temperature = old_holder.chem_temp
+	old_holder.remove_reagent(type, old_volume)
+	old_holder.add_reagent(next_step, old_volume, old_data, old_temperature, no_react = TRUE)
+
+// The wines that age in a bottle: plain, aged, delectable.
+
+/datum/reagent/consumable/ethanol/jackberrywine
+	age_path = /datum/reagent/consumable/ethanol/jackberrywine/aged
+
+/datum/reagent/consumable/ethanol/jackberrywine/aged
+	age_path = /datum/reagent/consumable/ethanol/jackberrywine/delectable
+
+/datum/reagent/consumable/ethanol/jackberrywine/delectable
+	age_path = null
+
+/datum/reagent/consumable/ethanol/plum_wine
+	age_path = /datum/reagent/consumable/ethanol/plum_wine/aged
+
+/datum/reagent/consumable/ethanol/plum_wine/aged
+	age_path = /datum/reagent/consumable/ethanol/plum_wine/delectable
+
+/datum/reagent/consumable/ethanol/plum_wine/delectable
+	age_path = null
+
+/datum/reagent/consumable/ethanol/tangerine
+	age_path = /datum/reagent/consumable/ethanol/tangerine/aged
+
+/datum/reagent/consumable/ethanol/tangerine/aged
+	age_path = /datum/reagent/consumable/ethanol/tangerine/delectable
+
+/datum/reagent/consumable/ethanol/tangerine/delectable
+	age_path = null
+
+/datum/reagent/consumable/ethanol/raspberry
+	age_path = /datum/reagent/consumable/ethanol/raspberry/aged
+
+/datum/reagent/consumable/ethanol/raspberry/aged
+	age_path = /datum/reagent/consumable/ethanol/raspberry/delectable
+
+/datum/reagent/consumable/ethanol/raspberry/delectable
+	age_path = null
+
+/datum/reagent/consumable/ethanol/blackberry
+	age_path = /datum/reagent/consumable/ethanol/blackberry/aged
+
+/datum/reagent/consumable/ethanol/blackberry/aged
+	age_path = /datum/reagent/consumable/ethanol/blackberry/delectable
+
+/datum/reagent/consumable/ethanol/blackberry/delectable
+	age_path = null
+
+/// The steps of lux wine: the aged step's look is in the generated drinks data; the others are declared here.
+/datum/reagent/consumable/ethanol/luxwine
+	age_path = /datum/reagent/consumable/ethanol/luxwine/aged
+
+/datum/reagent/consumable/ethanol/luxwine/delectable
+	name = "Delectable Luxintenebre"
+	description = "A fermented form of vitae, highly alcoholic, and with a particularly grim taste. Often sought out by the daring, foolhardy, and heretical..."
+	color = "#11db65"
+	taste_description = "a comforting warmth, then a searing wound in the heart"
+	taste_mult = 4
+	boozepwr = 100
+	quality = DRINK_FANTASTIC
+	age_path = null
+
+/// Mends more than plain lux wine, and wears on the heart.
+/datum/reagent/consumable/ethanol/luxwine/aged/on_mob_life(mob/living/carbon/drinker, seconds_per_tick, metabolization_ratio)
+	. = ..()
+	var/datum/rogue_drink_numbers/numbers = rogue_drink_numbers()
+	. |= rogue_lux_mend(drinker, seconds_per_tick, numbers.lux_aged_heal, numbers.lux_aged_heart)
+
+/// Mends much, closes wounds, and wears hard on the heart.
+/datum/reagent/consumable/ethanol/luxwine/delectable/on_mob_life(mob/living/carbon/drinker, seconds_per_tick, metabolization_ratio)
+	. = ..()
+	var/datum/rogue_drink_numbers/numbers = rogue_drink_numbers()
+	drinker.rogue_heal_wounds(numbers.lux_delectable_wounds * seconds_per_tick / ROGUE_REAGENT_TICK)
+	. |= rogue_lux_mend(drinker, seconds_per_tick, numbers.lux_delectable_heal, numbers.lux_delectable_heart)
+
+/datum/reagent/consumable/ethanol/luxwine/proc/rogue_lux_mend(mob/living/carbon/drinker, seconds_per_tick, heal, heart)
+	. = NONE
+	if(volume < rogue_drink_numbers().min_volume)
+		return
+	var/ticks = seconds_per_tick / ROGUE_REAGENT_TICK * ROGUE_REAGENT_EFFECT
+	if(drinker.adjust_brute_loss(-heal * ticks, updating_health = FALSE))
+		. = UPDATE_MOB_HEALTH
+	if(drinker.adjust_fire_loss(-heal * ticks, updating_health = FALSE))
+		. = UPDATE_MOB_HEALTH
+	if(drinker.adjust_organ_loss(ORGAN_SLOT_HEART, heart * ticks))
+		. = UPDATE_MOB_HEALTH
+
+/// Tiefling blood wine and its aged steps.
+/datum/reagent/consumable/ethanol/tiefling
+	name = "Tiefling Blood Wine"
+	description = "A well-known alcohol with a variety of applications."
+	color = "#b32525"
+	taste_description = "bitter young wine"
+	taste_mult = 4
+	boozepwr = 15
+	quality = DRINK_NICE
+	metabolization_rate = ROGUE_BREW_RATE
+	rogue_brew = TRUE
+	age_path = /datum/reagent/consumable/ethanol/tiefling/aged
+
+/datum/reagent/consumable/ethanol/tiefling/aged
+	name = "Aged Tiefling Blood Wine"
+	color = "#e21313"
+	taste_description = "bitter aged wine"
+	boozepwr = 30
+	quality = DRINK_GOOD
+	age_path = /datum/reagent/consumable/ethanol/tiefling/delectable
+
+/datum/reagent/consumable/ethanol/tiefling/delectable
+	name = "Delectable Tiefling Blood Wine"
+	color = "#ff0000"
+	taste_description = "bitter delectably aged wine"
+	boozepwr = 30
+	quality = DRINK_VERYGOOD
+	age_path = null
+
 #undef ROGUE_BREW_RATE
 #undef ROGUE_TG_ETHANOL_RATE
 #undef ROGUE_DRUNK_BUFF_THRESHOLD
 #undef ROGUE_DRUNK_BUFF_TIME
 #undef ROGUE_DRUNK_NAP_CHANCE
 #undef ROGUE_DRUNK_NAP_TIME
+#undef ROGUE_BREW_QUALITY_PLAIN

@@ -77,6 +77,11 @@
 	results = list(/datum/reagent/medicine/crystalline_lymph = 13)
 	mix_message = "The liquid shimmers and briefly becomes almost transparent before settling."
 
+/datum/chemical_reaction/rogue_alchemy/erratique
+	required_reagents = list(/datum/reagent/toxin/spidervenom_inert = 10, /datum/reagent/druqks = 5, /datum/reagent/medicine/antidote = 5)
+	results = list(/datum/reagent/poison/erratique = 20)
+	mix_message = "The weakened venom foams as the drugs mix with it, before settling with a dizzying scent."
+
 /datum/chemical_reaction/rogue_alchemy/farmers_almanac_tonic
 	required_reagents = list(/datum/reagent/buff/intelligence/concentrated = 4, /datum/reagent/caveweep = 3, /datum/reagent/consumable/honey = 3)
 	results = list(/datum/reagent/skill_elixir/farmers_almanac = 10)
@@ -240,6 +245,11 @@
 	required_reagents = list(/datum/reagent/medicine/antidote = 5, /datum/reagent/toxin/fyritiusnectar = 5, /datum/reagent/water = 3)
 	results = list(/datum/reagent/medicine/sunpetal_decoction = 13)
 	mix_message = "The mix brightens to a warm golden yellow with a sweet floral scent."
+
+/datum/chemical_reaction/rogue_alchemy/tear
+	required_reagents = list(/datum/reagent/blood = 5, /datum/reagent/water/gross = 5, /datum/reagent/consumable/nutriment/bone_marrow = 5)
+	results = list(/datum/reagent/poison/tear = 15)
+	mix_message = "The reagents mix together to create a visually disgusting sludge."
 
 /datum/chemical_reaction/rogue_alchemy/thornmorrow_tincture
 	required_reagents = list(/datum/reagent/thorn_essence = 5, /datum/reagent/medicine/antidote = 5, /datum/reagent/water = 5)

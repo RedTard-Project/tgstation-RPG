@@ -1,19 +1,4 @@
-// Vibelin's herbal reagents (crafting/alchemy/herbal_recipes.dm) and teas (cooking/Teas_and_Brews.dm): what the pot of
-// alchemy/herbal_pot.dm makes. Their names, descriptions, colours, tastes and scents are the generator's
-// (tools/port_vibelin_alchemy.py, alchemy/vibelin/herbal_reagents.dm); this file is their behaviour, on the engine of
-// alchemy/potions.dm: the channels (what a reagent adds to the body each tick), the chemical effects it keeps in the body, what
-// it does to a limb under a bandage, and the oddity of its own (rogue_extra()). Vibelin counts a reagent once a Life tick of two
-// seconds: a number is per tick, and a second does its share (ROGUE_REAGENT_TICK).
-//
-// The numbers: the channels, effects and extras are alch_herb_<key>_* (not the engine's alch_rg_<key>_*: the bases below read
-// their own, rogue_herb_profile()); the classes of metabolism and overdose are the engine's alch_rg_rate_herb_* and
-// alch_rg_overdose_herb_* (rogue_set_rates()). Vibelin's sign lives in the code (rogue_minus_*), the numbers are sizes.
-//
-// Left out, as the module has none of it: Vibelin's chemical effects of blockage and breathlessness (swamp miasma, the tar tea),
-// the miasma's rot pollution, the curses of Zizo and Matthios (erratique is inert in Vibelin too: its procs are on a path no
-// reagent has), the moonwater elixir's rune trait, the purification draught's shortening of Vibelin's debuffs (and Vibelin
-// makes the draught in no pot: a second block of its recipe makes the transis potion). Vibelin's herbal rosa water is the
-// module's rosa water (alchemy/potions.dm). The teas are TG's tea's subtypes, as Vibelin's are: TG's tea does its own on top.
+// Behaviour of the herbal reagents and teas the pot makes, on the engine of alchemy/potions.dm (numbers alch_herb_*).
 
 /// A number of the herbal reagents (alch_herb_<name>), read once for each revision of the mechanics numbers.
 /proc/rogue_herb(name)
@@ -72,27 +57,20 @@
 			affected_mob.rogue_remove_chem_effect(effect, "[reagent.type]")
 
 /datum/reagent
-	/// The mood a herbal reagent gives when it comes into the blood (Vibelin add_stress()).
 	var/datum/mood_event/rogue_herbal/rogue_herb_mood
-	/// The buff a herbal reagent raises once alch_herb_status_volume of it is in the blood (Vibelin's weak potions).
 	var/datum/status_effect/rogue_herb_status
-	/// The class of a herbal drink's quenching (alch_herb_hydration_<class>; Vibelin hydration_factor).
 	var/rogue_herb_hydration
 
-/// Vibelin's "if the buff is not up and over two units are in the blood, raise it".
 /datum/reagent/proc/rogue_herb_raise_status(mob/living/carbon/affected_mob)
 	if(rogue_herb_status && volume > rogue_herb("status_volume") && !affected_mob.has_status_effect(rogue_herb_status))
 		affected_mob.apply_status_effect(rogue_herb_status)
 
-/// Vibelin's "no overhealing" of a tea: over alch_herb_tea_shed_volume units a tick sheds alch_herb_tea_shed.
 /datum/reagent/proc/rogue_herb_shed(seconds_per_tick)
 	if(holder && volume >= rogue_herb("tea_shed_volume"))
 		holder.remove_reagent(type, rogue_herb("tea_shed") * seconds_per_tick / ROGUE_REAGENT_TICK)
 		return TRUE
 	return FALSE
 
-// ---------------------------------------------------------------------------------------------------------------------------
-// The bases (Vibelin's herbal medicine, herbal buff, herbal poison, herbal consumable): the engine's hooks on their numbers.
 
 /datum/reagent/medicine/herbal
 	abstract_type = /datum/reagent/medicine/herbal
@@ -186,7 +164,6 @@
 	. = ..()
 	rogue_herb_apply_effects(src, affected_mob)
 
-// TG's tea is the parent of Vibelin's: the hooks run only for a tea with a key (Vibelin's), TG's own teas stay as they are.
 /datum/reagent/consumable/tea/New()
 	. = ..()
 	if(!rogue_key)
@@ -290,7 +267,7 @@
 
 /datum/reagent/medicine/herbal/valeriana_draught/rogue_extra(mob/living/carbon/affected_mob, seconds_per_tick)
 	var/datum/status_effect/drowsiness = affected_mob.has_status_effect(/datum/status_effect/drowsiness)
-	if(drowsiness && drowsiness.duration - world.time < rogue_herb("valeriana_sleep_power"))
+	if(drowsiness && drowsiness.duration < rogue_herb("valeriana_sleep_power"))
 		affected_mob.adjust_drowsiness_up_to(rogue_herb("valeriana_drowsy") * seconds_per_tick / ROGUE_REAGENT_TICK, rogue_herb("valeriana_drowsy_max"))
 	return NONE
 
@@ -389,7 +366,6 @@
 	rogue_effects = ROGUE_CEF_STIMULANT|ROGUE_CEF_PULSE
 	rogue_herb_status = /datum/status_effect/rogue_potion/herbal/strength
 
-/// Vigour: it feeds, tires (as Vibelin's does), mends a little now and then; over two units a little willpower.
 /datum/reagent/buff/herbal/benedictus_vigor
 	rogue_key = "benedictus"
 	rogue_rate = "herb_mild"
@@ -570,7 +546,6 @@
 	. = ..()
 	affected_mob.apply_status_effect(/datum/status_effect/rogue_potion/herbal/pain)
 
-/// Inert, as Vibelin's is (its procs are on a path no reagent has).
 /datum/reagent/poison/erratique
 	rogue_rate = "herb_dull"
 
@@ -597,7 +572,6 @@
 	. = ..()
 	REMOVE_TRAIT(affected_mob, TRAIT_EASYDISMEMBER, "[type]")
 
-/// Kingsbane: an itch for coins (Vibelin's curse of Matthios, which the module has not).
 /datum/reagent/poison/kingsbane
 	rogue_rate = "herb_trace"
 
@@ -610,8 +584,6 @@
 	rogue_rate = "herb_dull"
 	rogue_herb_mood = /datum/mood_event/rogue_herbal/scent
 
-// ---------------------------------------------------------------------------------------------------------------------------
-// The teas (each keeps Vibelin's tea's blood restoring besides its own).
 
 /// Pain and steadiness; wounds, burns, the brain and toxins; no overhealing.
 /datum/reagent/consumable/tea/taraxamint
@@ -712,8 +684,6 @@
 	rogue_herb_hydration = "tea"
 	rogue_effects = ROGUE_CEF_BLOODRESTORE
 
-// ---------------------------------------------------------------------------------------------------------------------------
-// The buffs and debuffs of the herbs (Vibelin potionbuffs.dm: the weak potions, artemisia's luck, souffrance, the bad luck).
 
 /datum/status_effect/rogue_potion/herbal
 	id = "rogue_herbal"
@@ -754,7 +724,6 @@
 	rogue_alert_name = "Perception"
 	rogue_herb_stats = list(ROGUE_STAT_PERCEPTION = "weak_stat")
 
-/// Vibelin's weak endurance potion: the module's endurance potions raise willpower (alchemy/buffs.dm).
 /datum/status_effect/rogue_potion/herbal/willpower
 	id = "rogue_herb_willpower"
 	rogue_alert_name = "Willpower"
@@ -779,9 +748,6 @@
 	rogue_herb_time = "debuff_time"
 	rogue_herb_stats = list(ROGUE_STAT_FORTUNE = "debuff_stat")
 
-// ---------------------------------------------------------------------------------------------------------------------------
-// The moods of the herbs (Vibelin's stress events): the size and time are alch_herb_mood_<key> and alch_herb_mood_<key>_time;
-// whether it is good or bad is the code's.
 
 /datum/mood_event/rogue_herbal
 	/// The key of its numbers.

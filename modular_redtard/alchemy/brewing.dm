@@ -725,10 +725,10 @@ GLOBAL_LIST_INIT(alch_grind_recipes, rogue_alchemy_recipes(/datum/alch_grind_rec
 		user.log_message("ground [ground] into [english_list(recipe.valid_outputs, "nothing")] with [src]", LOG_GAME)
 		for(var/output in recipe.valid_outputs)
 			for(var/i in 1 to recipe.valid_outputs[output])
-				new output(here)
+				ground.rogue_pass_transmuted(new output(here))
 		for(var/bonus in recipe.bonus_chance_outputs)
 			if(prob(recipe.get_bonus_output_chance(bonus, user, recipe.bonus_chance_outputs[bonus]) * bonus_modifier))
-				new bonus(here)
+				ground.rogue_pass_transmuted(new bonus(here))
 		if(istype(ground, /obj/item/rogueore) || istype(ground, /obj/item/ingot))
 			sparks = TRUE
 		qdel(ground)

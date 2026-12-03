@@ -129,6 +129,14 @@
 	taste_description = "generic food"
 	taste_mult = 4
 
+/datum/reagent/consumable/soup/oatmeal
+	abstract_type = /datum/reagent/consumable/soup/oatmeal
+	name = "oatmeal"
+	description = "Fitting for a peasant."
+	color = "#c38553"
+	taste_description = "oatmeal"
+	taste_mult = 3
+
 /datum/reagent/cryzaline_suspension
 	name = "Crysaline Suspension"
 	description = "A supercooled alchemical suspension that rapidly crystallizes moisture on contact. Each exposure deepens the frost, layering rime upon the body until it violently ruptures."

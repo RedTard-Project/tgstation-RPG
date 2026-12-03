@@ -131,6 +131,8 @@
 				put_in_pan(fried)
 	else if(istype(attachment, /obj/item/reagent_containers/glass/bucket/pot) && attachment.reagents)
 		attachment.reagents.expose_temperature(ROGUE_HEARTH_HEAT, ROGUE_HEARTH_HEAT_COEFF * seconds / ROGUE_REAGENT_TICK)
+		var/datum/component/container_craft/craft = attachment.GetComponent(/datum/component/container_craft)
+		craft?.heat_changed(attachment.reagents.chem_temp)
 		update_boiling()
 
 /obj/machinery/light/rogue/hearth/update_overlays()
